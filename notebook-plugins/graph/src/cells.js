@@ -292,8 +292,8 @@ class NotebookCells {
     mark();
     cell.node.addEventListener("load", ({ target }) => {  // pictures have more pixels than they are large, to be sharp
       if (target.tagName !== "IMG" || target.alt !== kind.pictureName || !kind.text.isScene(sourceOf(cell))) return;
-      const isAnimation = !!cell.model.attachments.get(kind.attachment)?.data["image/gif"];
-      target.style.width = `${target.naturalWidth / (isAnimation ? kind.animationScale : kind.text.pictureScale?.(sourceOf(cell)) ?? PICTURE_SCALE)}px`;
+      const gif = cell.model.attachments.get(kind.attachment)?.data["image/gif"];
+      target.style.width = `${target.naturalWidth / (gif ? kind.animationScale(gif) : kind.text.pictureScale?.(sourceOf(cell)) ?? PICTURE_SCALE)}px`;
       this.showForTheme(cell, target);
     }, true);
     cell.node.addEventListener("click", (event) => {

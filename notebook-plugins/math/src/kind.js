@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Dmytro Prytula
 // SPDX-License-Identifier: MIT
 
-import { withDarkColors } from "../web/src/gif.js";
+import { scaleOf, withDarkColors } from "../web/src/gif.js";
 import { darkPictureIn, toBase64, toBytes } from "../web/src/png.js";
 import { cellText } from "./cell-text.js";
 
@@ -25,8 +25,8 @@ export const kind = {
   attachment: "math.png",
   picture,
   pictureName,
-  /** The same as in web/src/picture.js. */
-  animationScale: 1.5,
+  /** Pixels for each unit of length; gif is in Base64, of which the beginning is enough. */
+  animationScale: (gif) => scaleOf(toBytes(gif.slice(0, 16))),
   /** Pictures of 3D graphs have one for dark themes in them. Returns its address, or null. */
   darkPictureIn(data) {
     if (data["image/gif"]) {

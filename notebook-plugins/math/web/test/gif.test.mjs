@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { choosePalette, darkPalette, GifWriter, paletteMapper, withDarkColors } from "../src/gif.js";
+import { choosePalette, darkPalette, GifWriter, paletteMapper, scaleOf, withDarkColors } from "../src/gif.js";
 import { toBase64 } from "../src/png.js";
 
 const WHITE = 0xFFFFFFFF, RED = 0xFF0000FF, BLUE = 0xFFFF0000;
@@ -17,7 +17,7 @@ export function example() {
   const palette = choosePalette(pictures);
   const indices = pictures.map(paletteMapper(palette));
   const dark = darkPalette(palette, [[indices[0], picture(0, BLUE)]]);
-  const writer = new GifWriter(4, 3, palette, dark);
+  const writer = new GifWriter(4, 3, palette, dark, 1);
   for (const numbers of indices) writer.add(numbers, 8);
   return { palette, indices, dark, gif: writer.end() };
 }
@@ -47,4 +47,25 @@ test("the colors for dark themes", () => {
   const plain = new GifWriter(4, 3, palette);
   plain.add(indices[0], 8);
   assert.equal(withDarkColors(plain.end()), null);
+});
+
+test("the scale is in the file", () => {
+  assert.equal(scaleOf(example().gif), 1);
+  assert.equal(scaleOf(Uint8Array.from({ length: 20 }, () => 0)), 1.5);  // of versions that did not write it
+});
+
+test("a pixel keeps its color while no difference can be seen", () => {
+  const palette = [[255, 255, 255], [100, 100, 100], [103, 101, 100], [106, 102, 100]];
+  const sizes = [1, 2, 3].map((to) => {
+    const writer = new GifWriter(4, 3, palette);
+    writer.add(Uint8Array.from({ length: 12 }, () => 1), 2);
+    const before = writer.size;
+    writer.add(Uint8Array.from({ length: 12 }, () => to), 2);
+    return writer.size - before;
+  });
+  assert.deepEqual([sizes[0], sizes[1]], [0, 0]);
+  assert.ok(sizes[2] > 0);
+  const slowly = new GifWriter(4, 3, palette);  // not further and further away from what it should be
+  for (const color of [1, 2, 3]) slowly.add(Uint8Array.from({ length: 12 }, () => color), 2);
+  assert.equal(slowly.before[0], 3);
 });

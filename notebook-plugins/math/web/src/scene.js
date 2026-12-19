@@ -72,10 +72,8 @@ export function withNumber(row, v) {
   return row.latex.slice(0, row.latex.indexOf("=") + 1) + String(Number(v.toFixed(Math.min(15, digits))));
 }
 
-/** How long a playing slider takes to the other end and back. */
-export const PLAY_MS = 8000;
-/** An animation is never longer. */
-const MOST_MS = 10000;
+/** How long a playing slider takes to the other end and back. An animation is as long: it goes there, and the same way back. */
+export const PLAY_MS = 10000;
 
 /** The sliders that are playing: {row, min, max, phase}; phase is 0 at the lower end, 1/2 at the upper one and 1 at the lower one again. */
 export function phasesOf(scene) {
@@ -89,32 +87,23 @@ export function phasesOf(scene) {
   });
 }
 
-/**
- * What moves on its own, or null: {milliseconds, phases, turns}. turns is how often a 3D graph goes around in that time. A
- * slow one does not get around, and jumps back to where it began when the animation is repeated; when only a bit is missing it
- * goes a bit faster instead.
- */
+/** What moves on its own, or null: {phases, angle}. angle is how far a 3D graph turns, at its own speed, before it turns back. */
 export function movementOf(scene) {
   const phases = phasesOf(scene);
   const spin = scene.mode === "3d" && !isEmpty(scene) ? scene.view3.spin ?? 0 : 0;
-  if (phases.length === 0 && !spin) return null;
-  const around = spin ? 2000 * Math.PI / Math.abs(spin) : 0;
-  const milliseconds = phases.length ? PLAY_MS : Math.min(MOST_MS, around);
-  if (!spin) return { milliseconds, phases, turns: 0 };
-  const turns = milliseconds / around;
-  const whole = Math.round(turns);
-  return { milliseconds, phases, turns: Math.sign(spin) * (Math.abs(turns - whole) < 0.1 * whole ? whole : turns) };
+  return phases.length || spin ? { phases, angle: spin * PLAY_MS / 2000 } : null;
 }
 
+/** There and back: from 0 at the time 0 to 1 at 1/2, and to 0 again at 1; with equal numbers on both ways. */
+const thereAndBack = (time) => Math.round(Math.min(time, 1 - time) * 2e6) / 1e6;
+
 /** The scene at a time from 0 to 1 of its movement. */
-export function sceneAt(scene, { phases, turns }, time) {
+export function sceneAt(scene, { phases, angle }, time) {
   const rows = [...scene.rows];
   for (const { row, min, max, phase } of phases) {
-    const at = (phase + time) % 1;
-    const way = Math.min(at, 1 - at) * 2;
-    rows[row] = { ...rows[row], latex: withNumber(rows[row], min + (max - min) * Math.round(way * 1e6) / 1e6) };
+    rows[row] = { ...rows[row], latex: withNumber(rows[row], min + (max - min) * thereAndBack((phase + time) % 1)) };
   }
-  return { ...scene, rows, view3: turns ? { ...scene.view3, turn: scene.view3.turn + 2 * Math.PI * turns * time } : scene.view3 };
+  return { ...scene, rows, view3: angle ? { ...scene.view3, turn: scene.view3.turn + angle * thereAndBack(time) } : scene.view3 };
 }
 
 /**

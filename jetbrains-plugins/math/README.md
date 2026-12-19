@@ -57,7 +57,7 @@ A click on the coloured dot of a formula hides it; a right click opens its colou
 - 3D: `z=...`, `x=...`, `y=...`, equations such as `x^2+y^2+z^2=9`, inequalities such as `x^2+y^2+z^2<=9`
   or `0<z<4-x^2-y^2` as see-through solids, points, curves of `t`, surfaces of `u` and `v`
 - let go of a 3D graph while you turn it, and it goes on turning until you press it
-- leave a cell while a slider is playing or a 3D graph is turning, and it is stored as an animated GIF of at most 10 seconds;
+- leave a cell while a slider is playing or a 3D graph is turning, and it is stored as an animated GIF: 5 seconds there and 5 back;
   it takes a few seconds, while you can go on
 - `a=1` gets a slider that can be played; points can be dragged; press a curve to read its coordinates, and select it to see
   zeros, extrema and intersections

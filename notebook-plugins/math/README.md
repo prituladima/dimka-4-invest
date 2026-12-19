@@ -10,7 +10,7 @@ can be drawn right away in 2D and 3D.
 - The button inserts a cell with math below the active one and opens it.
 - Click the picture, or select the cell and press Enter, to edit it.
 - Select another cell, or press **✓ Done**, to finish. Changes are stored in the notebook while you make them.
-- Leave a cell while a slider is playing (▶) or a 3D graph is turning, and it is stored as an animated GIF of at most 10 seconds. It takes a few seconds, while you can go on.
+- Leave a cell while a slider is playing (▶) or a 3D graph is turning, and it is stored as an animated GIF: 5 seconds there and 5 back. It takes a few seconds, while you can go on.
 - Press **?** in the editor for the keys and examples. What it can draw and calculate, and all settings, are described in the
   [README of the IDE plugin](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG#readme), which has the same editor.
 - **Edit Math Cell as Text** in the command palette (Ctrl + Shift + C) shows what is stored.
@@ -65,7 +65,7 @@ python -m venv .venv && . .venv/bin/activate
 pip install build jupyterlab
 npm install
 npm test
-python -m build --wheel      # makes dist/jupyterlab_notebook_math-0.8.0-py3-none-any.whl
+python -m build --wheel      # makes dist/jupyterlab_notebook_math-0.9.0-py3-none-any.whl
 ```
 
 - `src/` is the extension; `src/kind.js` has what is special about Math, the rest is the same in all three extensions.

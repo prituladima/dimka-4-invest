@@ -5,8 +5,10 @@ package com.prituladima.plugin.math;
 
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,6 +16,7 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -32,16 +35,29 @@ class AnimationTest {
   @Test
   void playsWhatThePageHasWritten() throws IOException {
     Animation animation = new Animation(Base64.getDecoder().decode(example()));
-    List<Animation.Frame> frames = animation.decode();
+    List<Animation.Frame> frames = animation.frames();
     assertEquals(List.of(80, 160, 80), frames.stream().map(Animation.Frame::milliseconds).toList());
     BufferedImage picture = new BufferedImage(4, 3, BufferedImage.TYPE_INT_RGB);
     int[] colors = animation.colors(Color.WHITE);
-    Animation.apply(frames.get(0), picture, colors);
+    animation.apply(frames.get(0), picture, colors);
     assertEquals(List.of(RED, WHITE, WHITE), List.of(picture.getRGB(0, 0), picture.getRGB(2, 1), picture.getRGB(3, 2)));
-    Animation.apply(frames.get(1), picture, colors);
+    animation.apply(frames.get(1), picture, colors);
     assertEquals(List.of(WHITE, BLUE, WHITE), List.of(picture.getRGB(0, 0), picture.getRGB(2, 1), picture.getRGB(3, 2)));
-    Animation.apply(frames.get(2), picture, colors);
+    animation.apply(frames.get(2), picture, colors);
     assertEquals(List.of(WHITE, WHITE, RED), List.of(picture.getRGB(0, 0), picture.getRGB(2, 1), picture.getRGB(3, 2)));
+  }
+
+  /** Against Java's own reader, with a picture that needs all codes of the packing. */
+  @Test
+  void unpacksWhatOthersUnpack() throws IOException {
+    byte[] gif = Base64.getMimeDecoder().decode(Files.readString(Path.of("web/test/noise.gif.txt")));
+    Animation animation = new Animation(gif);
+    Animation.Frame frame = animation.frames().getFirst();
+    BufferedImage picture = new BufferedImage(frame.width(), frame.height(), BufferedImage.TYPE_INT_RGB);
+    animation.apply(frame, picture, animation.colors(Color.WHITE));
+    BufferedImage expected = ImageIO.read(new ByteArrayInputStream(gif));
+    int[] mine = picture.getRGB(0, 0, frame.width(), frame.height(), null, 0, frame.width());
+    assertArrayEquals(expected.getRGB(0, 0, frame.width(), frame.height(), null, 0, frame.width()), mine);
   }
 
   @Test
@@ -54,13 +70,13 @@ class AnimationTest {
     assertNotNull(picture);
     assertNotNull(picture.animation());
     assertTrue(picture.hasDark());
-    assertEquals(4 / 1.5, picture.width());
+    assertEquals(4, picture.width());
   }
 
   @Test
   void aDamagedFileIsAnError() throws IOException {
     byte[] gif = Base64.getDecoder().decode(example());
-    assertThrows(IOException.class, () -> new Animation(Arrays.copyOf(gif, 700)).decode());
+    assertThrows(IOException.class, () -> new Animation(Arrays.copyOf(gif, 700)).frames());
   }
 
   @Test

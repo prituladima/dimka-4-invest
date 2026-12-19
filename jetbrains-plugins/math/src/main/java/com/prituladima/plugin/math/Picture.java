@@ -25,7 +25,6 @@ import java.util.function.IntUnaryOperator;
 final class Picture {
   /** Pixels per unit of length, see SCALE in web/src/picture.js. */
   private static final double SCALE = 2;
-  private static final double ANIMATION_SCALE = 1.5;
   /** The name "daRk" of a part of a PNG. */
   private static final int DARK_PART = 'd' << 24 | 'a' << 16 | 'R' << 8 | 'k';
 
@@ -95,11 +94,11 @@ final class Picture {
   }
 
   double width() {
-    return light.getWidth() / (animation == null ? SCALE : ANIMATION_SCALE);
+    return light.getWidth() / (animation == null ? SCALE : animation.scale());
   }
 
   double height() {
-    return light.getHeight() / (animation == null ? SCALE : ANIMATION_SCALE);
+    return light.getHeight() / (animation == null ? SCALE : animation.scale());
   }
 
   /** What {@link #forTheme(Color)} does, to the 256 colours of an animation. */

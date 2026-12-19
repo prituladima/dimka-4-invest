@@ -38,7 +38,7 @@ conda activate notebooks
 jupyter lab
 ```
 
-Or one of them with pip, which needs git and Node.js:
+Or one of them with pip, which needs git, Node.js, and about 1 GB for temporary files while it installs:
 
 ```
 pip install "git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/math"

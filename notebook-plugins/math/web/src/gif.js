@@ -180,15 +180,27 @@ function compress(indices) {
   return out.data.subarray(0, out.length);
 }
 
+/** Colours that differ less, of 255, look the same: a pixel keeps the one it has, which makes files much smaller. */
+const INVISIBLE = 4;
+
 export class GifWriter {
-  /** dark is the palette for dark themes, or null. */
-  constructor(width, height, palette, dark = null) {
+  /**
+   * dark is the palette for dark themes, or null. scale is how many pixels a unit of length has; it is kept where a GIF has the
+   * number of its background's colour, which programs do not use.
+   */
+  constructor(width, height, palette, dark = null, scale = 1.5) {
     Object.assign(this, { width, height, before: null, lastDelay: -1 });
+    /** For each two colours whether they look the same, in both palettes. */
+    this.isNear = new Uint8Array(0x10000);
+    const areNear = (colors, i, j) => colors[i].every((v, k) => Math.abs(v - colors[j][k]) <= INVISIBLE);
+    for (let i = 0; i < palette.length; i++) {
+      for (let j = 0; j < palette.length; j++) this.isNear[i << 8 | j] = areNear(palette, i, j) && (!dark || areNear(dark, i, j)) ? 1 : 0;
+    }
     const out = this.out = new Bytes();
     out.text("GIF89a");
     out.short(width);
     out.short(height);
-    out.push(0xF7, 0, 0);  // 256 colours for all pictures
+    out.push(0xF7, Math.round(10 * scale), 0);  // 256 colours for all pictures
     const table = (colors) => Uint8Array.from({ length: 768 }, (_, i) => colors[Math.floor(i / 3)]?.[i % 3] ?? 0);
     for (const byte of table(palette)) out.byte(byte);
     out.push(0x21, 0xFF, 11);
@@ -203,12 +215,12 @@ export class GifWriter {
 
   /** Adds a picture, as numbers of colours, that is shown for delay hundredths of a second. */
   add(indices, delay) {
-    const { out, width, height, before } = this;
+    const { out, width, height, before, isNear } = this;
     let [left, top, right, bottom] = before ? [width, height, -1, -1] : [0, 0, width - 1, height - 1];
     if (before) {
       for (let y = 0, i = 0; y < height; y++) {
         for (let x = 0; x < width; x++, i++) {
-          if (indices[i] === before[i]) continue;
+          if (isNear[indices[i] << 8 | before[i]]) continue;
           if (x < left) left = x;
           if (x > right) right = x;
           if (y < top) top = y;
@@ -224,8 +236,12 @@ export class GifWriter {
     }
     const [w, h] = [right - left + 1, bottom - top + 1];
     const part = new Uint8Array(w * h);
+    const shown = before ?? indices.slice();
     for (let y = 0, to = 0; y < h; y++) {
-      for (let x = 0, from = (top + y) * width + left; x < w; x++, from++) part[to++] = before && before[from] === indices[from] ? SAME : indices[from];
+      for (let x = 0, from = (top + y) * width + left; x < w; x++, from++) {
+        const isSame = before && isNear[indices[from] << 8 | before[from]];
+        part[to++] = isSame ? SAME : shown[from] = indices[from];
+      }
     }
     out.push(0x21, 0xF9, 4, before ? 5 : 4);  // stays until the next one; with "as before"
     [this.lastDelay, this.lastLength] = [out.length, delay];
@@ -234,14 +250,19 @@ export class GifWriter {
     for (const v of [left, top, w, h]) out.short(v);
     out.push(0, 8);
     out.blocks(compress(part));
-    this.before = indices;
+    this.before = shown;
   }
+
+  get size() { return this.out.length; }
 
   end() {
     this.out.byte(0x3B);
     return this.out.data.subarray(0, this.out.length);
   }
 }
+
+/** The scale that was given to a GifWriter; until 0.14 it was always 1.5, and not in the file. */
+export const scaleOf = (gif) => (gif[11] || 15) / 10;
 
 /** A GIF with its colours for dark themes in place of the others, or null when it has none. */
 export function withDarkColors(gif) {

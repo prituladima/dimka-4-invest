@@ -15,7 +15,6 @@ test("a playing slider is stored", () => {
 test("it goes to one end, to the other, and is back", () => {
   const scene = parseScene(TEXT);
   const movement = movementOf(scene);
-  assert.equal(movement.milliseconds, 8000);
   const at = (time) => sceneAt(scene, movement, time).rows[1].latex;
   assert.deepEqual([0, 0.125, 0.375, 0.5, 0.875].map(at), ["a=1", "a=2", "a=4", "a=3", "a=0"]);
   assert.equal(at(1), at(0));
@@ -41,18 +40,17 @@ test("a 3D graph that turns on its own", () => {
   const scene = parseScene(SPACE);
   assert.equal(storeScene(scene), SPACE);
   const movement = movementOf(scene);
-  assert.equal(Math.round(movement.milliseconds), 4189);  // once around
-  assert.equal(movement.turns, 1);
-  assert.equal(sceneAt(scene, movement, 0.5).view3.turn, 0.5 + Math.PI);
+  const at = (time) => sceneAt(scene, movement, time).view3.turn;
+  assert.equal(at(0), 0.5);
+  assert.equal(at(0.5), 0.5 + 5 * 1.5);  // 5 seconds at its speed, and then the same way back
+  assert.equal(at(0.25), at(0.75));
+  assert.equal(at(1), at(0));
   assert.equal(movementOf(parseScene(SPACE.replace("mode: 3d", "mode: 2d"))), null);
 });
 
-test("an animation has at most 10 seconds", () => {
-  const movement = (text) => movementOf(parseScene(text));
-  const slow = movement(SPACE.replace("spin=1.5", "spin=-0.05"));  // two minutes for once around
-  assert.equal(slow.milliseconds, 10000);
-  assert.equal(Number((slow.turns * 2 * Math.PI).toFixed(6)), -0.5);  // at the same speed
-  assert.equal(movement(SPACE.replace("spin=1.5", "spin=0.6")).turns, 1);  // 10.5 seconds: a bit faster, without a jump
-  const both = movement(SPACE.replace("  slider", "  playing: yes\n  slider"));
-  assert.deepEqual([both.milliseconds, both.turns], [8000, 2]);
+test("a slider and the graph move together", () => {
+  const scene = parseScene(SPACE.replace("  slider", "  playing: yes\n  slider"));
+  const { rows, view3 } = sceneAt(scene, movementOf(scene), 0.125);
+  assert.equal(rows[1].latex, "a=2");
+  assert.equal(view3.turn, 0.5 + 0.25 * 5 * 1.5);
 });
