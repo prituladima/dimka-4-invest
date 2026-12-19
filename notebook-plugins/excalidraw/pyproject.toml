@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Dmytro Prytula
+# SPDX-License-Identifier: MIT
+
+[build-system]
+requires = ["hatchling>=1.27", "jupyterlab>=4.2,<5", "hatch-jupyter-builder>=0.9"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jupyterlab-notebook-excalidraw"
+version = "0.2.2"
+description = "Excalidraw drawings in the cells of a Jupyter notebook"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Dmytro Prytula" }]
+requires-python = ">=3.9"
+keywords = ["jupyter", "jupyterlab", "jupyterlab-extension", "excalidraw", "drawing"]
+classifiers = [
+  "Framework :: Jupyter",
+  "Framework :: Jupyter :: JupyterLab",
+  "Framework :: Jupyter :: JupyterLab :: 4",
+  "Framework :: Jupyter :: JupyterLab :: Extensions",
+  "Framework :: Jupyter :: JupyterLab :: Extensions :: Prebuilt",
+  "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/prituladima/jupyterlab_notebook_excalidraw"
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["jupyterlab_notebook_excalidraw/labextension"]
+exclude = [".github", "node_modules", "web/node_modules"]
+
+[tool.hatch.build.targets.wheel.shared-data]
+"jupyterlab_notebook_excalidraw/labextension" = "share/jupyter/labextensions/jupyterlab-notebook-excalidraw"
+
+[tool.hatch.build.targets.wheel]
+packages = ["jupyterlab_notebook_excalidraw"]
+exclude = ["jupyterlab_notebook_excalidraw/labextension"]
+
+# Builds the JavaScript when the package is built from its sources, which needs Node.js.
+[tool.hatch.build.hooks.jupyter-builder]
+build-function = "hatch_jupyter_builder.npm_builder"
+ensured-targets = ["jupyterlab_notebook_excalidraw/labextension/package.json", "jupyterlab_notebook_excalidraw/labextension/page/index.html"]
+skip-if-exists = ["jupyterlab_notebook_excalidraw/labextension/page/index.html"]
+
+[tool.hatch.build.hooks.jupyter-builder.build-kwargs]
+build_cmd = "build"
+npm = ["npm"]

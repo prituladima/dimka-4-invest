@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Dmytro Prytula
+// SPDX-License-Identifier: MIT
+
+import { cellText } from "./cell-text.js";
+
+const pictureName = "Excalidraw drawing";
+const picture = `![${pictureName}](attachment:excalidraw.png)`;
+const plugin = "jetbrains_notebook_excalidraw";
+const ANY_CAPTION = new RegExp(`<sub>Use the (?:\\[${plugin}\\]|\\[JetBrains\\]\\([^)\\s]*\\) or \\[JupyterLab\\])\\([^)\\s]*\\) plugin to edit this drawing[^<\\n]*</sub>`).source;
+const SHOWN = new RegExp(`^\\r?\\n${picture.replace(/[[\]().!]/g, "\\$&")}(?:\\r?\\n\\r?\\n${ANY_CAPTION})?`);
+
+export const kind = {
+  name: "jupyterlab-notebook-excalidraw",
+  description: "Excalidraw drawings in the cells of a Jupyter notebook.",
+  label: "Excalidraw",
+  article: "an",
+  /** What the page adds to its window, see web/src/main.jsx. */
+  global: "drawing",
+  /** How the address of the plugin for JetBrains IDEs begins, in any version of the line below the picture. */
+  home: "https://github.com/prituladima/jetbrains_notebook_excalidraw",
+  height: 560,
+  attachment: "excalidraw.png",
+  /** What the IDE stores for dark themes, only of drawings with images: their colours cannot simply be turned around. */
+  darkAttachment: "excalidraw-dark.png",
+  picture,
+  pictureName,
+  text: {
+    ...cellText({
+      start: "<!-- excalidraw",
+      isText: (scene) => scene.startsWith("{") && scene.slice(0, 60).includes('"type": "excalidraw"'),
+      picture,
+      caption: `<sub>Use the [JetBrains](https://github.com/prituladima/${plugin}) or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_excalidraw) plugin to edit this drawing. It is free and open source.</sub>`,
+      restAfter: (text, end) => text.slice(end).replace(SHOWN, ""),
+    }),
+    hasImages: (text) => /"mimeType":\s?"image\/(?!svg)/.test(text),
+    /** Less for large drawings, see pictureScale in web/src/main.jsx. */
+    pictureScale: (text) => Number(/^[^[]*?"pictureScale":\s*(\d+(?:\.\d+)?)/.exec(text)?.[1] ?? 2),
+  },
+};

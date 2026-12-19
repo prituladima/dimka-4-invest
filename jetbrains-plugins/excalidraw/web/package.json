@@ -1,0 +1,21 @@
+{
+  "name": "exca-yup-web",
+  "private": true,
+  "license": "MIT",
+  "author": "Dmytro Prytula",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "mathjax-full": "3.2.2",
+    "mathlive": "0.111.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

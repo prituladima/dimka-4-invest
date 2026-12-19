@@ -1,0 +1,44 @@
+{
+  "name": "jupyterlab-notebook-excalidraw",
+  "version": "0.2.2",
+  "description": "Excalidraw drawings in the cells of a Jupyter notebook",
+  "license": "MIT",
+  "author": "Dmytro Prytula",
+  "homepage": "https://github.com/prituladima/jupyterlab_notebook_excalidraw",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prituladima/jupyterlab_notebook_excalidraw.git"
+  },
+  "keywords": [
+    "jupyter",
+    "jupyterlab",
+    "jupyterlab-extension"
+  ],
+  "type": "module",
+  "main": "src/index.js",
+  "files": [
+    "src",
+    "style",
+    "schema"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm ci --prefix web --no-audit --no-fund && node --test test/*.test.mjs web/test/*.test.mjs",
+    "sync-web": "node sync-web.mjs"
+  },
+  "dependencies": {
+    "@jupyterlab/apputils": "^4.0.0",
+    "@jupyterlab/coreutils": "^6.0.0",
+    "@jupyterlab/notebook": "^4.0.0",
+    "@jupyterlab/rendermime": "^4.0.0",
+    "@lumino/widgets": "^2.0.0"
+  },
+  "devDependencies": {
+    "@jupyterlab/builder": "^4.0.0"
+  },
+  "jupyterlab": {
+    "extension": true,
+    "outputDir": "jupyterlab_notebook_excalidraw/labextension",
+    "schemaDir": "schema"
+  }
+}

@@ -1,0 +1,55 @@
+<!-- Copyright (c) 2026 Dmytro Prytula. SPDX-License-Identifier: MIT -->
+<!-- version and idea-version are filled in by Gradle -->
+<idea-plugin>
+  <id>com.prituladima.math</id>
+  <name>Math for Jupyter</name>
+  <vendor>Dmytro Prytula</vendor>
+  <description><![CDATA[
+    Adds a <b>Math</b> button next to Code, Markdown and SQL under every cell of a Jupyter notebook.
+    It inserts a cell for formulas that look like formulas while you type them: no TeX needed. Choose 2D or 3D to see their
+    graphs, with sliders and points to drag, or no graph to write and calculate.
+    <br><br>
+    Everything is stored in the notebook itself. Other notebook viewers show it as formulas or a picture. Works offline.
+    <br><br>
+    Copyright (c) 2026 Dmytro Prytula. Free and open source, under the MIT License: for any use, as long as this notice is kept.
+  ]]></description>
+
+  <dependencies>
+    <plugin id="intellij.jupyter"/>
+    <plugin id="com.intellij.notebooks.core"/>
+    <plugin id="org.intellij.plugins.markdown"/>
+    <module name="intellij.jupyter.core"/>
+    <module name="intellij.notebooks.jupyter.core"/>
+    <module name="intellij.notebooks.ui"/>
+    <module name="intellij.notebooks.visualization"/>
+    <module name="intellij.libraries.jcef"/>
+    <module name="intellij.platform.ui.jcef"/>
+  </dependencies>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <lang.inspectionSuppressor language="Markdown"
+                               implementationClass="com.prituladima.plugin.math.MathInspectionSuppressor"/>
+  </extensions>
+
+  <extensions defaultExtensionNs="org.jetbrains.plugins.notebooks">
+    <!-- before the Markdown factory, which takes every Markdown cell -->
+    <inputFactory implementation="com.prituladima.plugin.math.MathCellFactory" order="first"/>
+  </extensions>
+
+  <actions>
+    <action id="com.prituladima.math.InsertMathCell"
+            class="com.prituladima.plugin.math.InsertMathCellAction"
+            text="Math" description="Insert a cell with formulas and graphs"
+            icon="/icons/math.svg">
+      <add-to-group group-id="JupyterToolbar.AddActionsPopup" anchor="after" relative-to-action="NotebookInsertMarkdownCellAction"/>
+    </action>
+    <!-- Code | Markdown | SQL | Math under every cell. The separator after it is for a button that is added later and has none
+         of its own, as SQL has not; the IDE shows separators that follow each other as one. -->
+    <group id="com.prituladima.math.NewCellsPanel">
+      <separator/>
+      <reference ref="com.prituladima.math.InsertMathCell"/>
+      <separator/>
+      <add-to-group group-id="Jupyter.CreateNewCellsPanel" anchor="last"/>
+    </group>
+  </actions>
+</idea-plugin>

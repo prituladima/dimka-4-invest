@@ -1,0 +1,52 @@
+<!-- Copyright (c) 2026 Dmytro Prytula. SPDX-License-Identifier: MIT -->
+<!-- version and idea-version are filled in by Gradle -->
+<idea-plugin>
+  <id>com.prituladima.excayup</id>
+  <name>Excalidraw for Jupyter</name>
+  <vendor>Dmytro Prytula</vendor>
+  <description><![CDATA[
+    Adds an <b>Excalidraw</b> button next to Code, Markdown and SQL under every cell of a Jupyter notebook.
+    It inserts a cell with a drawing: click the drawing to edit it, click another cell to finish.
+    <br><br>
+    The drawing is stored in the notebook itself. Other notebook viewers show it as a picture. Works offline.
+    <br><br>
+    Copyright (c) 2026 Dmytro Prytula. Free and open source, under the MIT License: for any use, as long as this notice is kept.
+  ]]></description>
+
+  <dependencies>
+    <plugin id="intellij.jupyter"/>
+    <plugin id="com.intellij.notebooks.core"/>
+    <plugin id="org.intellij.plugins.markdown"/>
+    <module name="intellij.jupyter.core"/>
+    <module name="intellij.notebooks.jupyter.core"/>
+    <module name="intellij.notebooks.ui"/>
+    <module name="intellij.notebooks.visualization"/>
+    <module name="intellij.libraries.jcef"/>
+    <module name="intellij.platform.ui.jcef"/>
+  </dependencies>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <lang.inspectionSuppressor language="Markdown"
+                               implementationClass="com.prituladima.plugin.excalidraw.DrawingInspectionSuppressor"/>
+  </extensions>
+
+  <extensions defaultExtensionNs="org.jetbrains.plugins.notebooks">
+    <!-- before the Markdown factory, which takes every Markdown cell -->
+    <inputFactory implementation="com.prituladima.plugin.excalidraw.DrawingCellFactory" order="first"/>
+  </extensions>
+
+  <actions>
+    <action id="com.prituladima.excayup.InsertDrawingCell"
+            class="com.prituladima.plugin.excalidraw.InsertDrawingCellAction"
+            text="Excalidraw" description="Insert a cell with an Excalidraw drawing"
+            icon="/icons/excalidraw.svg">
+      <add-to-group group-id="JupyterToolbar.AddActionsPopup" anchor="after" relative-to-action="NotebookInsertMarkdownCellAction"/>
+    </action>
+    <!-- Code | Markdown | SQL | Excalidraw under every cell -->
+    <group id="com.prituladima.excayup.NewCellsPanel">
+      <separator/>
+      <reference ref="com.prituladima.excayup.InsertDrawingCell"/>
+      <add-to-group group-id="Jupyter.CreateNewCellsPanel" anchor="last"/>
+    </group>
+  </actions>
+</idea-plugin>

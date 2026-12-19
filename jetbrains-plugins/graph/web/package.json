@@ -1,0 +1,14 @@
+{
+  "name": "notebook-graph-web",
+  "private": true,
+  "license": "MIT",
+  "author": "Dmytro Prytula",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

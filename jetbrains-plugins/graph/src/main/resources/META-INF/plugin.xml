@@ -1,0 +1,55 @@
+<!-- Copyright (c) 2026 Dmytro Prytula. SPDX-License-Identifier: MIT -->
+<!-- version and idea-version are filled in by Gradle -->
+<idea-plugin>
+  <id>com.prituladima.graph</id>
+  <name>Graph for Jupyter</name>
+  <vendor>Dmytro Prytula</vendor>
+  <description><![CDATA[
+    Adds a <b>Graph</b> button next to Code, Markdown and SQL under every cell of a Jupyter notebook.
+    It inserts a cell for graphs of vertices and edges: write them as text, one edge on a line, or draw them with the mouse, and
+    drag the vertices wherever you want. Directed or undirected, with numbers or words as names and weights.
+    <br><br>
+    Everything is stored in the notebook itself. Other notebook viewers show it as a picture. Works offline.
+    <br><br>
+    Copyright (c) 2026 Dmytro Prytula. Free and open source, under the MIT License: for any use, as long as this notice is kept.
+  ]]></description>
+
+  <dependencies>
+    <plugin id="intellij.jupyter"/>
+    <plugin id="com.intellij.notebooks.core"/>
+    <plugin id="org.intellij.plugins.markdown"/>
+    <module name="intellij.jupyter.core"/>
+    <module name="intellij.notebooks.jupyter.core"/>
+    <module name="intellij.notebooks.ui"/>
+    <module name="intellij.notebooks.visualization"/>
+    <module name="intellij.libraries.jcef"/>
+    <module name="intellij.platform.ui.jcef"/>
+  </dependencies>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <lang.inspectionSuppressor language="Markdown"
+                               implementationClass="com.prituladima.plugin.graph.GraphInspectionSuppressor"/>
+  </extensions>
+
+  <extensions defaultExtensionNs="org.jetbrains.plugins.notebooks">
+    <!-- before the Markdown factory, which takes every Markdown cell -->
+    <inputFactory implementation="com.prituladima.plugin.graph.GraphCellFactory" order="first"/>
+  </extensions>
+
+  <actions>
+    <action id="com.prituladima.graph.InsertGraphCell"
+            class="com.prituladima.plugin.graph.InsertGraphCellAction"
+            text="Graph" description="Insert a cell with a graph of vertices and edges"
+            icon="/icons/graph.svg">
+      <add-to-group group-id="JupyterToolbar.AddActionsPopup" anchor="after" relative-to-action="NotebookInsertMarkdownCellAction"/>
+    </action>
+    <!-- Code | Markdown | SQL | Graph under every cell. The separator after it is for a button that is added later and has none
+         of its own, as SQL has not; the IDE shows separators that follow each other as one. -->
+    <group id="com.prituladima.graph.NewCellsPanel">
+      <separator/>
+      <reference ref="com.prituladima.graph.InsertGraphCell"/>
+      <separator/>
+      <add-to-group group-id="Jupyter.CreateNewCellsPanel" anchor="last"/>
+    </group>
+  </actions>
+</idea-plugin>

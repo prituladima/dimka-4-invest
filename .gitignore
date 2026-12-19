@@ -1,0 +1,29 @@
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+out/
+
+# Gradle and the IntelliJ Platform plugin for it
+.gradle/
+.kotlin/
+.intellijPlatform/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# JavaScript and Python
+node_modules/
+dist/
+__pycache__/
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+
+# What is built and packed
+*.zip
+*.whl
+
+# OS
+.DS_Store

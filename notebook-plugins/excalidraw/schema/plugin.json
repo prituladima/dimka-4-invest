@@ -1,0 +1,16 @@
+{
+  "title": "Excalidraw in Notebooks",
+  "description": "Excalidraw drawings in the cells of a Jupyter notebook.",
+  "jupyter.lab.toolbars": {
+    "Notebook": [
+      {
+        "name": "insert-excalidraw",
+        "command": "jupyterlab-notebook-excalidraw:insert",
+        "rank": 50
+      }
+    ]
+  },
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}

@@ -1,8 +1,9 @@
 # dimka-4-invest
 
-Free and open source tools for notebooks and Python, by Dmytro Prytula. Each has its own repository:
+Free and open source tools for notebooks and Python, by Dmytro Prytula. All of them are here: those for JetBrains IDEs in
+[`jetbrains-plugins`](jetbrains-plugins), and those for JupyterLab in [`notebook-plugins`](notebook-plugins). Each has its own repository too:
 
-| | IntelliJ IDEA and other JetBrains IDEs | JupyterLab and Jupyter Notebook |
+| | JetBrains IDEs | JupyterLab and Jupyter Notebook |
 |---|---|---|
 | **Excalidraw**: drawings in the cells of a notebook | [jetbrains_notebook_excalidraw](https://github.com/prituladima/jetbrains_notebook_excalidraw) | [jupyterlab_notebook_excalidraw](https://github.com/prituladima/jupyterlab_notebook_excalidraw) |
 | **Math**: formulas without TeX, with 2D and 3D graphs | [jetbrains_notebook_math_WYSIWYG](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG) | [jupyterlab_notebook_math](https://github.com/prituladima/jupyterlab_notebook_math) |
@@ -26,9 +27,9 @@ dependencies:
   - git
   - pip
   - pip:
-      - git+https://github.com/prituladima/jupyterlab_notebook_excalidraw
-      - git+https://github.com/prituladima/jupyterlab_notebook_math
-      - git+https://github.com/prituladima/jupyterlab_notebook_graph
+      - git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/excalidraw
+      - git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/math
+      - git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/graph
 ```
 
 ```
@@ -37,8 +38,23 @@ conda activate notebooks
 jupyter lab
 ```
 
+Or one of them with pip, which needs git and Node.js:
+
+```
+pip install "git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/math"
+```
+
 ## JetBrains IDEs
-How to build and install each plugin is in the README of its repository.
+For IntelliJ IDEA 2026.2 and 2026.3. Build the one you want, here Math, with Java 25 installed:
+
+```
+git clone https://github.com/prituladima/dimka-4-invest
+cd dimka-4-invest/jetbrains-plugins/math
+./gradlew buildPlugin    # Windows: gradlew.bat buildPlugin
+```
+
+Then Settings | Plugins | ⚙ | **Install Plugin from Disk…**, and choose the zip in `build/distributions`. More is in the README of
+each folder.
 
 ## License
 Copyright (c) 2026 Dmytro Prytula. [MIT License](LICENSE): use it for anything, but keep the copyright notice with
