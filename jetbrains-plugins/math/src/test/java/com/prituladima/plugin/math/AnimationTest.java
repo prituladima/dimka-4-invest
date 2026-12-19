@@ -67,5 +67,7 @@ class AnimationTest {
   void knowsScenesThatMove() {
     assertTrue(MathText.isPlaying("mode: 2d\nformula: a=1\n  playing: yes\n  slider: 0..1"));
     assertFalse(MathText.isPlaying("mode: 2d\ntext: playing: yes"));
+    assertTrue(MathText.isPlaying("mode: 3d\nview 3d: turn=1 tilt=0.5 spin=0.8 scale=1\nformula: z=x"));
+    assertFalse(MathText.isPlaying("mode: 2d\nview 3d: turn=1 tilt=0.5 spin=0.8 scale=1\nformula: y=x"));
   }
 }

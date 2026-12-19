@@ -8,7 +8,8 @@
 //   {type: "changed", id, scene, empty, markdown}  the scene was edited; scene is the text to store, markdown what other
 //                                                  notebook viewers show, null for the picture
 //   {type: "picture", id, png, more}               Base64 PNG of the scene, null when it is empty; with more, an animation
-//                                                  will follow, a GIF in png, when the scene is not open any more
+//                                                  will follow, a GIF in png, when the scene is not open any more; png
+//                                                  is also null when only that is to come
 //   {type: "progress", id, text}                   what the page is doing for a scene that is closed, null when it is done
 //   {type: "height", id, height}                   the height the editor needs, null when it fills what it gets
 //   {type: "done", id}                             the user finished with the keyboard
@@ -19,7 +20,7 @@ import "./style.css";
 import { Editor } from "./editor.js";
 import { correctKeys } from "./keys.js";
 import { renderAnimation, renderPicture } from "./picture.js";
-import { evaluateScene, isEmpty, markdownOf, parseScene, phasesOf, storeScene } from "./scene.js";
+import { evaluateScene, isEmpty, markdownOf, movementOf, parseScene, storeScene } from "./scene.js";
 
 const SAVE_DELAY_MS = 250;
 /** Drawing the picture takes longer than storing the text: it waits until the user has paused. */
@@ -33,7 +34,7 @@ const root = document.getElementById("root");
 /** The user's settings for all scenes, see Editor. */
 const options = window.ideOptions ?? {};
 
-/** The open scene: {id, editor, timer, saved, height, animationDue}, or null. animationDue is the text of a scene with a playing slider. */
+/** The open scene: {id, editor, timer, saved, height, animationDue}, or null. animationDue is the text of a scene in which something moves. */
 let open = null;
 
 /** The animations that are being made, by the id of the scene: {text, isCancelled}. */
@@ -41,11 +42,14 @@ const animations = new Map();
 
 async function sendPicture(id, text) {
   const scene = parseScene(text);
-  const isPlaying = !isEmpty(scene) && phasesOf(scene).length > 0;
-  if (open?.id === id) open.animationDue = isPlaying ? text : null;
-  const later = isPlaying && open?.id !== id ? sendAnimation(id, text) : null;
+  const moves = !isEmpty(scene) && movementOf(scene) !== null;
+  if (open?.id === id) {
+    open.animationDue = moves ? text : null;
+    if (moves) return send({ type: "picture", id, png: null, more: true });  // drawing it would stop the movement for a moment
+  }
+  const later = moves ? sendAnimation(id, text) : null;
   try {
-    send({ type: "picture", id, png: await renderPicture(scene), more: isPlaying });
+    send({ type: "picture", id, png: await renderPicture(scene), more: moves });
   }
   catch (error) {
     console.error("Cannot draw the picture", error);
@@ -95,6 +99,7 @@ function drawDuePicture() {
 function waitWithPicture(id, text) {
   clearTimeout(duePicture?.timer);
   const draw = () => {
+    if (!duePicture || movementOf(parseScene(text))) return;  // that one is drawn when the scene is closed
     if (open?.editor?.isMoving) duePicture.timer = setTimeout(draw, PICTURE_DELAY_MS);
     else drawDuePicture();
   };

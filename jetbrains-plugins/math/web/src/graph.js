@@ -10,6 +10,15 @@ import { Gpu } from "./gpu3d.js";
 const NEAR = 9;
 const TURN_MS = 600;
 const TOP = { turn: 0, tilt: Math.PI / 2 };
+/** Radians for each pixel that the mouse moves. */
+const TURN_PER_PIXEL = 0.008;
+/** A 3D graph goes on turning when it was moved at least this fast while it was released, in radians per second. */
+const LEAST_SPIN = 0.15;
+const MOST_SPIN = 3;
+/** The last part of a movement, which tells how fast it was. */
+const FLICK_MS = 80;
+/** How fast it stops to move up or down, so that it only turns around. */
+const TILT_REST_S = 0.35;
 
 export class Graph {
   /**
@@ -17,12 +26,13 @@ export class Graph {
    * @param onPoint  (item, plot, [x, y], drag) the user drags a point; returns false for points that cannot be moved
    * @param onSelect (row) the user pressed on a curve
    * @param onRest   () the mouse was released
+   * @param onSpin   (view) a 3D graph has turned on its own; nothing of that is to be stored
    * @param useGpu   () whether 3D graphs are to be drawn by the graphics card
    */
-  constructor(element, { onView, onPoint, onSelect, onRest, useGpu }) {
+  constructor(element, { onView, onPoint, onSelect, onRest, onSpin, useGpu }) {
     this.element = element;
     this.useGpu = useGpu;
-    Object.assign(this, { onView, onPoint, onSelect, onRest });
+    Object.assign(this, { onView, onPoint, onSelect, onRest, onSpin });
     this.canvas = element.appendChild(document.createElement("canvas"));
     this.overlay = element.appendChild(document.createElement("canvas"));
     this.items = [];
@@ -30,6 +40,9 @@ export class Graph {
     this.mark = null;
     /** Where a 3D graph is turning to, while it does. */
     this.heading = null;
+    /** While a 3D graph turns on its own: the next frame, and {turn, tilt} as they are stored. */
+    this.spinning = 0;
+    this.spinFrom = null;
     this.pending = 0;
     /** Pixels calculated for a pixel on the screen, per side, while a 3D graph moves. */
     this.quality = 1.5;
@@ -38,7 +51,7 @@ export class Graph {
     this.watchRatio();
     this.overlay.addEventListener("pointerdown", (event) => this.down(event));
     this.overlay.addEventListener("pointermove", (event) => this.move(event));
-    this.overlay.addEventListener("pointerup", () => this.up());
+    this.overlay.addEventListener("pointerup", (event) => this.up(event));
     this.overlay.addEventListener("pointercancel", () => this.up());
     this.overlay.addEventListener("pointerleave", () => { if (!this.drag) this.setMark(null); });
     this.overlay.addEventListener("wheel", (event) => this.wheel(event), { passive: false });
@@ -61,6 +74,7 @@ export class Graph {
     this.ratio.removeEventListener("change", this.ratioChanged);
     this.dropGpu();
     cancelAnimationFrame(this.pending);
+    cancelAnimationFrame(this.spinning);
     this.stopTurning();
     clearTimeout(this.refine);
     clearTimeout(this.search);
@@ -73,6 +87,7 @@ export class Graph {
     this.items = items;
     this.space = null;
     this.draw();
+    if (this.is3d && this.view.spin && !this.spinning) this.spin();
   }
 
   get width() { return this.element.clientWidth; }
@@ -105,8 +120,37 @@ export class Graph {
     this.turnTo(TOP);
   }
 
+  /** Turns on and on, view.spin radians per second, until the user presses it. */
+  spin(tiltSpeed = 0) {
+    const limited = (tilt) => Math.max(-Math.PI / 2, Math.min(Math.PI / 2, tilt));
+    const { turn, tilt } = this.view;
+    const end = limited(tilt + tiltSpeed * TILT_REST_S);
+    this.spinFrom = { turn, tilt: end };
+    let last = performance.now();
+    const step = (now) => {
+      const seconds = Math.min(0.1, Math.max(0, now - last) / 1000);
+      last = now;
+      const { view } = this;
+      this.view = { ...view, turn: (view.turn + view.spin * seconds) % (2 * Math.PI), tilt: end + (view.tilt - end) * Math.exp(-seconds / TILT_REST_S) };
+      this.onSpin(this.view);
+      this.draw();
+      this.spinning = requestAnimationFrame(step);
+    };
+    this.spinning = requestAnimationFrame(step);
+  }
+
+  stopSpinning() {
+    cancelAnimationFrame(this.spinning);
+    this.spinning = 0;
+    this.spinFrom = null;
+    if (!this.is3d || !this.view?.spin) return;
+    const { spin, ...view } = this.view;
+    this.setView(view);
+  }
+
   /** Without a jump, so that the eye can follow where things go. */
   turnTo({ turn, tilt }) {
+    this.stopSpinning();
     this.stopTurning();
     this.heading = { turn, tilt };
     const from = this.view;
@@ -128,6 +172,7 @@ export class Graph {
   }
 
   home() {
+    this.stopSpinning();
     this.stopTurning();
     const { log = "", stepx, stepy, stepz } = this.view;
     this.setView({ ...(this.is3d ? DEFAULT_SPACE : DEFAULT_PLANE), stepx, stepy, stepz });
@@ -343,8 +388,9 @@ export class Graph {
     if (event.button !== 0) return;
     this.overlay.setPointerCapture(event.pointerId);
     const [x, y] = [event.offsetX, event.offsetY];
+    this.stopSpinning();
     this.stopTurning();
-    this.drag = { x, y, view: this.view };
+    this.drag = { x, y, view: this.view, trail: [[event.timeStamp, x, y]] };
     if (this.is3d || !this.frame) return;
     const point = this.pointAt(x, y);
     if (point && this.onPoint(point.item, point.plot, null) !== false) {
@@ -373,8 +419,9 @@ export class Graph {
       return;
     }
     if (this.is3d) {
-      const tilt = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, drag.view.tilt + (y - drag.y) * 0.008));
-      this.setView({ ...this.view, turn: drag.view.turn + (x - drag.x) * 0.008, tilt });
+      const tilt = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, drag.view.tilt + (y - drag.y) * TURN_PER_PIXEL));
+      drag.trail = [...drag.trail.filter(([time]) => event.timeStamp - time < FLICK_MS), [event.timeStamp, x, y]];
+      this.setView({ ...this.view, turn: drag.view.turn + (x - drag.x) * TURN_PER_PIXEL, tilt });
     }
     else if (drag.point) {
       const [toX, toY] = [this.frame.x(x), this.frame.y(y)];
@@ -389,10 +436,26 @@ export class Graph {
     }
   }
 
-  up() {
-    if (this.drag?.curve) this.setMark(null);
+  /** event is missing when the movement was interrupted. */
+  up(event) {
+    const { drag } = this;
+    if (drag?.curve) this.setMark(null);
     this.drag = null;
+    if (drag && event && this.is3d) this.letGo(drag.trail, event.timeStamp);
     this.onRest();
+  }
+
+  /** The graph goes on turning as it was moved just now; not when the mouse had stopped before. */
+  letGo(trail, now) {
+    const recent = trail.filter(([time]) => now - time < FLICK_MS);
+    if (recent.length < 2) return;
+    const [[from, x0, y0], [to, x1, y1]] = [recent[0], recent.at(-1)];
+    const perSecond = TURN_PER_PIXEL * 1000 / Math.max(8, to - from);
+    const speed = (x1 - x0) * perSecond;
+    if (Math.abs(speed) < LEAST_SPIN) return;
+    this.view = { ...this.view, spin: Number(Math.max(-MOST_SPIN, Math.min(MOST_SPIN, speed)).toFixed(2)) };
+    this.spin(Math.max(-MOST_SPIN, Math.min(MOST_SPIN, (y1 - y0) * perSecond)));
+    this.setView(this.view);
   }
 
   wheel(event) {

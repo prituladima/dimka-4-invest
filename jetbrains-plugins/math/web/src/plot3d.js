@@ -3,7 +3,7 @@
 
 // Space: surfaces, curves and points in a box that can be turned. This is what there is to draw and where; raster3d.js and
 // gpu3d.js draw it. A view is {turn, tilt, x, y, z, scale}: two angles, from where to where the box reaches on every axis,
-// and how large the box is on the screen; before is where it was seen from before, see Graph.lookFromTop; and what is in axes.js.
+// and how large the box is on the screen; spin is for a graph that turns on its own, in radians per second; before is where it was seen from before, see Graph.lookFromTop; and what is in axes.js.
 // An item is {color, plots, ranges}, see expression3d in engine.js for the plots.
 import { axisTicks, fromPlace, isLog, thin, toPlace } from "./axes.js";
 import { Raster, textMask } from "./raster3d.js";

@@ -38,7 +38,7 @@ export const kind = {
   },
   /** Also when the notebook was closed before an animation was finished. */
   isOutdated(data, scene) {
-    if (/^ {2}playing: yes$/m.test(scene)) return !data["image/gif"];
+    if (/^ {2}playing: yes$/m.test(scene) || /^mode: 3d$[^]*^view 3d: .*\bspin=/m.test(scene)) return !data["image/gif"];
     return scene.startsWith("mode: 3d") && !this.darkPictureIn(data);
   },
   text: cellText({

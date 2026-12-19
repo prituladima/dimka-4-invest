@@ -6,7 +6,7 @@
 //
 //   mode: 3d
 //   settings: degrees, no grid
-//   view 3d: turn=-0.6 tilt=0.5 scale=1 x=-5..5 y=-5..5 z=-1..3 stepx=0.5 log=z       (z is from 10^-1 to 10^3)
+//   view 3d: turn=-0.6 tilt=0.5 spin=0.8 scale=1 x=-5..5 y=-5..5 z=-1..3 stepx=0.5 log=z       (z is from 10^-1 to 10^3)
 //   formula: z=\sin x\cos y
 //     color: #d0433b
 //     transparent: yes
@@ -59,7 +59,7 @@ export function writeScene(scene, defaults) {
   const namesOfPlane = ["x", "y", "w", "ratio", "aspect", "stepx", "stepy", "log"];
   const plane = fields(scene.view, namesOfPlane);
   if (plane !== fields(defaults.view, namesOfPlane)) lines.push(`view 2d: ${plane}`);
-  const names = ["turn", "tilt", "scale", "x", "y", "z", "stepx", "stepy", "stepz", "log"];
+  const names = ["turn", "tilt", "spin", "scale", "x", "y", "z", "stepx", "stepy", "stepz", "log"];
   const space = fields(scene.view3, names);
   if (space !== fields(defaults.view3, names)) lines.push(`view 3d: ${space}`);
   // Where one was before is needed at the top only, for the way back.

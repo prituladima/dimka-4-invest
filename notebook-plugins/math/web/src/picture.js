@@ -8,7 +8,7 @@ import { drawPlane } from "./plot2d.js";
 import { buildScene, drawSpace } from "./plot3d.js";
 import { choosePalette, darkPalette, GifWriter, paletteMapper } from "./gif.js";
 import { toBase64, withDarkPicture } from "./png.js";
-import { evaluateScene, isEmpty, PLAY_MS, phasesOf, sceneAt, valueSuffix } from "./scene.js";
+import { evaluateScene, isEmpty, movementOf, sceneAt, valueSuffix } from "./scene.js";
 
 /** Pixels per unit of length, so that pictures stay sharp on HiDPI screens. Same as Picture.SCALE in the IDE. */
 const SCALE = 2;
@@ -21,7 +21,6 @@ const JPEG_QUALITY = 0.92;
 const ANIMATION_SCALE = 1.5;
 /** Of each picture of an animation, in hundredths of a second as in GIF files. */
 const FRAME_TIME = 8;
-const FRAMES = PLAY_MS / 10 / FRAME_TIME;
 /** Pictures whose colours are looked at to choose those of an animation. */
 const SAMPLES = 6;
 
@@ -173,27 +172,34 @@ const pause = () => new Promise((resolve) => {
 });
 
 /**
- * The scene with its sliders moving, from one end to the other and back, as a GIF in Base64. Null when none is playing, or
- * when it was cancelled. onProgress gets a number from 0 to 1.
+ * The scene with what moves in it, such as sliders that go from one end to the other and back, as a GIF in Base64. Null when
+ * nothing moves, or when it was cancelled. onProgress gets a number from 0 to 1.
  */
 export async function renderAnimation(scene, { onProgress = () => {}, isCancelled = () => false } = {}) {
+  const movement = movementOf(scene);
+  if (!movement || isEmpty(scene)) return null;
+  const frames = Math.round(movement.milliseconds / 10 / FRAME_TIME);
   // A picture has to be at each end, so that the way back can show those of the way there.
-  const phases = phasesOf(scene).map((slider) => ({ ...slider, phase: Math.round(slider.phase * FRAMES) / FRAMES }));
-  if (phases.length === 0 || isEmpty(scene)) return null;
+  movement.phases = movement.phases.map((slider) => ({ ...slider, phase: Math.round(slider.phase * frames) / frames }));
+  /** What does not depend on the side a 3D graph is seen from, by the formulas. */
+  const contents = new Map();
   const states = new Map();
-  const order = Array.from({ length: FRAMES }, (_, frame) => {
-    const moved = sceneAt(scene, phases, frame / FRAMES);
-    const key = JSON.stringify(moved.rows.map((row) => row.latex));
-    if (!states.has(key)) states.set(key, { scene: moved, ...evaluateScene(moved) });
+  const order = Array.from({ length: frames }, (_, frame) => {
+    const moved = sceneAt(scene, movement, frame / frames);
+    const formulas = JSON.stringify(moved.rows.map((row) => row.latex));
+    if (!contents.has(formulas)) contents.set(formulas, { scene: moved, ...evaluateScene(moved) });
+    const key = `${moved.view3.turn} ${formulas}`;
+    if (!states.has(key)) states.set(key, { scene: moved, content: contents.get(formulas) });
     return states.get(key);
   });
   const all = [...states.values()];
-  const { boxes, left } = await layOut(all);
-  all.forEach((state, i) => { state.box = boxes[i]; });
+  const { boxes, left } = await layOut([...contents.values()]);
+  [...contents.values()].forEach((content, i) => { content.box = boxes[i]; });
   const painter = new Painter(scene, left, ANIMATION_SCALE);
   const pixelsOf = async (state, isDark = false) => {
-    if (scene.mode === "3d") state.space ??= buildScene(state.items, scene.view3);
-    const canvas = await painter.draw(state, isDark);
+    const { content } = state;
+    if (scene.mode === "3d") content.space ??= buildScene(content.items, scene.view3);
+    const canvas = await painter.draw({ ...content, scene: state.scene }, isDark);
     await pause();
     return new Uint32Array(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.buffer);
   };
@@ -211,7 +217,7 @@ export async function renderAnimation(scene, { onProgress = () => {}, isCancelle
     if (isCancelled()) return null;
     onProgress(i / all.length);
     state.indices = toIndices(state.pixels ?? await pixelsOf(state));
-    state.pixels = state.space = null;
+    state.pixels = null;
   }
   const dark = scene.mode === "3d" ? darkPalette(palette, samples.map(({ indices, dark }) => [indices, dark])) : null;
   const writer = new GifWriter(Math.round(painter.width * painter.scale), Math.round(painter.height * painter.scale), palette, dark);

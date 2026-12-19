@@ -56,8 +56,9 @@ A click on the coloured dot of a formula hides it; a right click opens its colou
   lists `[1...5]`, limits such as `y=x^2{0<x<2}`
 - 3D: `z=...`, `x=...`, `y=...`, equations such as `x^2+y^2+z^2=9`, inequalities such as `x^2+y^2+z^2<=9`
   or `0<z<4-x^2-y^2` as see-through solids, points, curves of `t`, surfaces of `u` and `v`
-- leave a cell while a slider is playing, and it is stored as an animated GIF; it takes a
-  few seconds, while you can go on
+- let go of a 3D graph while you turn it, and it goes on turning until you press it
+- leave a cell while a slider is playing or a 3D graph is turning, and it is stored as an animated GIF of at most 10 seconds;
+  it takes a few seconds, while you can go on
 - `a=1` gets a slider that can be played; points can be dragged; press a curve to read its coordinates, and select it to see
   zeros, extrema and intersections
 - matrices: `AB`, `inv(A)`, `transpose(A)`, `A[1,2]`, `det`, `trace`, `rank`, `rref`, `eigenvalues`, `identity(3)`, `dot`, `cross`;

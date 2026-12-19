@@ -74,6 +74,8 @@ export function withNumber(row, v) {
 
 /** How long a playing slider takes to the other end and back. */
 export const PLAY_MS = 8000;
+/** An animation is never longer. */
+const MOST_MS = 10000;
 
 /** The sliders that are playing: {row, min, max, phase}; phase is 0 at the lower end, 1/2 at the upper one and 1 at the lower one again. */
 export function phasesOf(scene) {
@@ -87,15 +89,32 @@ export function phasesOf(scene) {
   });
 }
 
-/** The scene at a time from 0 to 1 after its sliders were started together. */
-export function sceneAt(scene, phases, time) {
+/**
+ * What moves on its own, or null: {milliseconds, phases, turns}. turns is how often a 3D graph goes around in that time. A
+ * slow one does not get around, and jumps back to where it began when the animation is repeated; when only a bit is missing it
+ * goes a bit faster instead.
+ */
+export function movementOf(scene) {
+  const phases = phasesOf(scene);
+  const spin = scene.mode === "3d" && !isEmpty(scene) ? scene.view3.spin ?? 0 : 0;
+  if (phases.length === 0 && !spin) return null;
+  const around = spin ? 2000 * Math.PI / Math.abs(spin) : 0;
+  const milliseconds = phases.length ? PLAY_MS : Math.min(MOST_MS, around);
+  if (!spin) return { milliseconds, phases, turns: 0 };
+  const turns = milliseconds / around;
+  const whole = Math.round(turns);
+  return { milliseconds, phases, turns: Math.sign(spin) * (Math.abs(turns - whole) < 0.1 * whole ? whole : turns) };
+}
+
+/** The scene at a time from 0 to 1 of its movement. */
+export function sceneAt(scene, { phases, turns }, time) {
   const rows = [...scene.rows];
   for (const { row, min, max, phase } of phases) {
     const at = (phase + time) % 1;
     const way = Math.min(at, 1 - at) * 2;
     rows[row] = { ...rows[row], latex: withNumber(rows[row], min + (max - min) * Math.round(way * 1e6) / 1e6) };
   }
-  return { ...scene, rows };
+  return { ...scene, rows, view3: turns ? { ...scene.view3, turn: scene.view3.turn + 2 * Math.PI * turns * time } : scene.view3 };
 }
 
 /**
@@ -120,7 +139,7 @@ const escapeText = (text) => text.replace(/[\\^~&%$#_{}]/g, (c) => TEXT[c] ?? `\
 
 /** What other notebook viewers show for a scene without a graph: formulas they typeset themselves. Null for the picture, of a graph or an animation. */
 export function markdownOf(scene, results) {
-  if (scene.mode !== "none" || phasesOf(scene).length) return null;
+  if (scene.mode !== "none" || movementOf(scene)) return null;
   return scene.rows.map((row, i) => {
     if (row.type === "note") return row.text.trim().replace(/([\\`*_[\]<>$#])/g, "\\$1").replace(/\n/g, "  \n");
     const latex = row.latex.trim();

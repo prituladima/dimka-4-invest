@@ -281,6 +281,10 @@ export class Editor {
         onPoint: (item, plot, place, drag) => this.dragPoint(item.row, plot, place, drag),
         onSelect: (row) => this.select(row),
         onRest: () => this.onChange(this.scene),
+        onSpin: (view) => {
+          this.scene.view3 = view;
+          this.showSide();
+        },
         useGpu: () => this.usesGpu(),
       });
       if (mode === "3d") {
@@ -460,9 +464,13 @@ export class Editor {
     for (const view of this.rows) view.pause();
   }
 
-  /** The scene to store. A slider that is playing has the number it was started with: otherwise only looking would change the notebook. */
+  /**
+   * The scene to store. What moves on its own, a slider or a 3D graph, is where it was started: otherwise only looking would
+   * change the notebook.
+   */
   get stored() {
-    return { ...this.scene, rows: this.scene.rows.map((row, i) => row.playing && this.rows[i]?.startedAt ? { ...row, latex: this.rows[i].startedAt } : row) };
+    const { view3 } = this.scene;
+    return { ...this.scene, view3: view3.spin ? { ...view3, ...this.graph?.spinFrom } : view3, rows: this.scene.rows.map((row, i) => row.playing && this.rows[i]?.startedAt ? { ...row, latex: this.rows[i].startedAt } : row) };
   }
 
   // ---- results -----------------------------------------------------------------------------------------
@@ -826,7 +834,7 @@ export class Editor {
         } }))),
       el("b", {}, "What a function does"), ...this.functionExamples(),
       el("p", {}, "Enter: next formula. → or Space: out of a fraction, a root or a power. ↑ ↓: between limits and formulas. Shift+Enter: finish."
-        + (this.scene.mode === "3d" ? " Wheel: zoom inside the cube. Ctrl + wheel: the size of the cube." : "")));
+        + (this.scene.mode === "3d" ? " Wheel: zoom inside the cube. Ctrl + wheel: the size of the cube. Let go while you turn it, and it goes on; press to stop it." : "")));
   }
 
   /** A button for each function; it puts an example into the cell. */

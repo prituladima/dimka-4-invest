@@ -241,6 +241,7 @@ final class MathBrowser implements Disposable {
       }
       case "picture" -> {
         JsonElement png = message.get("png");
+        if (png.isJsonNull() && message.has("more") && message.get("more").getAsBoolean()) return;  // an animation is to come
         view.pictureReady(png.isJsonNull() ? null : png.getAsString());
       }
       case "progress" -> {

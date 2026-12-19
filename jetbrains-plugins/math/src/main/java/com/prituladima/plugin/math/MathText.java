@@ -53,6 +53,7 @@ final class MathText {
   private static final Pattern CELL_MARKER = Pattern.compile("(?m)^(\\s*)#");
   /** See web/src/format.js. */
   private static final Pattern PLAYING = Pattern.compile("(?m)^  playing: yes$");
+  private static final Pattern SPINNING = Pattern.compile("(?m)^view 3d: .*\\bspin=");
   private static final int LINE_LENGTH = 120;
   /** Notebooks come from anywhere; a few KB of text must not unpack into gigabytes. */
   private static final int MAX_SCENE_BYTES = 16 * 1024 * 1024;
@@ -77,9 +78,9 @@ final class MathText {
     return scene.startsWith("mode: 3d") || scene.startsWith("{") && scene.contains("\"mode\":\"3d\"");
   }
 
-  /** Whether a slider of the scene moves on its own: then the picture is an animation. */
+  /** Whether a slider of the scene or its 3D graph moves on its own: then the picture is an animation. */
   static boolean isPlaying(@NotNull String scene) {
-    return PLAYING.matcher(scene).find();
+    return PLAYING.matcher(scene).find() || scene.startsWith("mode: 3d") && SPINNING.matcher(scene).find();
   }
 
   /** Whether other notebook viewers show the attached picture, and not formulas. */
