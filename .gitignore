@@ -3,7 +3,6 @@
 *.iml
 *.ipr
 *.iws
-.vscode/
 out/
 
 # Gradle and the IntelliJ Platform plugin for it
@@ -24,6 +23,7 @@ __pycache__/
 # What is built and packed
 *.zip
 *.whl
+*.vsix
 
 # OS
 .DS_Store

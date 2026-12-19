@@ -1,0 +1,9 @@
+**
+!dist/**
+!icons/**
+!package.json
+!README.md
+!LICENSE
+!icon.png
+!how_does_it_look.png
+dist/*.vsix

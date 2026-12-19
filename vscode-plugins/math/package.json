@@ -1,0 +1,101 @@
+{
+  "name": "notebook-math",
+  "displayName": "Math for Jupyter",
+  "description": "Formulas that look like formulas while you type them, with 2D and 3D graphs, in the cells of a Jupyter notebook.",
+  "version": "0.1.0",
+  "publisher": "prituladima",
+  "author": "Dmytro Prytula",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prituladima/dimka-4-invest.git",
+    "directory": "vscode-plugins/math"
+  },
+  "homepage": "https://github.com/prituladima/dimka-4-invest/tree/master/vscode-plugins/math#readme",
+  "engines": {
+    "vscode": "^1.130.0"
+  },
+  "categories": [
+    "Notebooks",
+    "Visualization"
+  ],
+  "keywords": [
+    "jupyter",
+    "notebook",
+    "math",
+    "formula",
+    "latex",
+    "graphing",
+    "matrix"
+  ],
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onNotebook:jupyter-notebook"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "notebookRenderer": [
+      {
+        "id": "notebook-math-renderer",
+        "displayName": "Math cells",
+        "entrypoint": {
+          "extends": "vscode.markdown-it-renderer",
+          "path": "./dist/renderer.js"
+        },
+        "requiresMessaging": "optional"
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-math.insert",
+        "title": "Math",
+        "category": "Notebook",
+        "icon": {
+          "light": "./icons/math.svg",
+          "dark": "./icons/math_dark.svg"
+        },
+        "shortTitle": "Math"
+      },
+      {
+        "command": "notebook-math.editAsText",
+        "title": "Edit Math Cell as Text",
+        "category": "Notebook"
+      }
+    ],
+    "menus": {
+      "notebook/toolbar": [
+        {
+          "command": "notebook-math.insert",
+          "group": "navigation/add@6",
+          "when": "notebookType == 'jupyter-notebook' && isWorkspaceTrusted"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "notebook-math.insert",
+          "when": "notebookType == 'jupyter-notebook'"
+        },
+        {
+          "command": "notebook-math.editAsText",
+          "when": "notebookType == 'jupyter-notebook'"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm ci --prefix web --no-audit --no-fund && node --test test/*.test.mjs web/test/*.test.mjs",
+    "package": "npm run build && vsce package --no-dependencies --baseContentUrl https://github.com/prituladima/dimka-4-invest/blob/master/vscode-plugins/math --baseImagesUrl https://github.com/prituladima/dimka-4-invest/raw/master/vscode-plugins/math --out dist/"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "0.28.2"
+  },
+  "icon": "icon.png"
+}

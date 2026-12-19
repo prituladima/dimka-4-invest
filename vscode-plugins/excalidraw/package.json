@@ -1,0 +1,100 @@
+{
+  "name": "notebook-excalidraw",
+  "displayName": "Excalidraw for Jupyter",
+  "description": "Excalidraw drawings in the cells of a Jupyter notebook.",
+  "version": "0.1.0",
+  "publisher": "prituladima",
+  "author": "Dmytro Prytula",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prituladima/dimka-4-invest.git",
+    "directory": "vscode-plugins/excalidraw"
+  },
+  "homepage": "https://github.com/prituladima/dimka-4-invest/tree/master/vscode-plugins/excalidraw#readme",
+  "engines": {
+    "vscode": "^1.130.0"
+  },
+  "categories": [
+    "Notebooks",
+    "Visualization"
+  ],
+  "keywords": [
+    "jupyter",
+    "notebook",
+    "excalidraw",
+    "drawing",
+    "sketch",
+    "diagram"
+  ],
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onNotebook:jupyter-notebook"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "notebookRenderer": [
+      {
+        "id": "notebook-excalidraw-renderer",
+        "displayName": "Excalidraw cells",
+        "entrypoint": {
+          "extends": "vscode.markdown-it-renderer",
+          "path": "./dist/renderer.js"
+        },
+        "requiresMessaging": "optional"
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-excalidraw.insert",
+        "title": "Excalidraw",
+        "category": "Notebook",
+        "icon": {
+          "light": "./icons/excalidraw.svg",
+          "dark": "./icons/excalidraw_dark.svg"
+        },
+        "shortTitle": "Excalidraw"
+      },
+      {
+        "command": "notebook-excalidraw.editAsText",
+        "title": "Edit Excalidraw Cell as Text",
+        "category": "Notebook"
+      }
+    ],
+    "menus": {
+      "notebook/toolbar": [
+        {
+          "command": "notebook-excalidraw.insert",
+          "group": "navigation/add@5",
+          "when": "notebookType == 'jupyter-notebook' && isWorkspaceTrusted"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "notebook-excalidraw.insert",
+          "when": "notebookType == 'jupyter-notebook'"
+        },
+        {
+          "command": "notebook-excalidraw.editAsText",
+          "when": "notebookType == 'jupyter-notebook'"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm ci --prefix web --no-audit --no-fund && node --test test/*.test.mjs web/test/*.test.mjs",
+    "package": "npm run build && vsce package --no-dependencies --baseContentUrl https://github.com/prituladima/dimka-4-invest/blob/master/vscode-plugins/excalidraw --baseImagesUrl https://github.com/prituladima/dimka-4-invest/raw/master/vscode-plugins/excalidraw --out dist/"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "0.28.2"
+  },
+  "icon": "icon.png"
+}

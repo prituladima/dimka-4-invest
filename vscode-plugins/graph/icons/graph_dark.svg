@@ -1,0 +1,5 @@
+<!-- Copyright (c) 2026 Dmytro Prytula. SPDX-License-Identifier: MIT -->
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="4" cy="4.5" r="2" stroke="#CED0D6"/><circle cx="12.5" cy="5.5" r="2" stroke="#CED0D6"/><circle cx="7" cy="12.5" r="2" stroke="#CED0D6"/>
+  <path d="M6 4.7 10.5 5.3M4.6 6.4 6.3 10.6M11.3 7.1 8.2 10.9" stroke="#CED0D6"/>
+</svg>

@@ -1,0 +1,100 @@
+{
+  "name": "notebook-graph",
+  "displayName": "Graph for Jupyter",
+  "description": "Graphs of vertices and edges, written as text or drawn with the mouse, in the cells of a Jupyter notebook.",
+  "version": "0.1.0",
+  "publisher": "prituladima",
+  "author": "Dmytro Prytula",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prituladima/dimka-4-invest.git",
+    "directory": "vscode-plugins/graph"
+  },
+  "homepage": "https://github.com/prituladima/dimka-4-invest/tree/master/vscode-plugins/graph#readme",
+  "engines": {
+    "vscode": "^1.130.0"
+  },
+  "categories": [
+    "Notebooks",
+    "Visualization"
+  ],
+  "keywords": [
+    "jupyter",
+    "notebook",
+    "graph",
+    "vertices",
+    "edges",
+    "network"
+  ],
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onNotebook:jupyter-notebook"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "notebookRenderer": [
+      {
+        "id": "notebook-graph-renderer",
+        "displayName": "Graph cells",
+        "entrypoint": {
+          "extends": "vscode.markdown-it-renderer",
+          "path": "./dist/renderer.js"
+        },
+        "requiresMessaging": "optional"
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-graph.insert",
+        "title": "Graph",
+        "category": "Notebook",
+        "icon": {
+          "light": "./icons/graph.svg",
+          "dark": "./icons/graph_dark.svg"
+        },
+        "shortTitle": "Graph"
+      },
+      {
+        "command": "notebook-graph.editAsText",
+        "title": "Edit Graph Cell as Text",
+        "category": "Notebook"
+      }
+    ],
+    "menus": {
+      "notebook/toolbar": [
+        {
+          "command": "notebook-graph.insert",
+          "group": "navigation/add@7",
+          "when": "notebookType == 'jupyter-notebook' && isWorkspaceTrusted"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "notebook-graph.insert",
+          "when": "notebookType == 'jupyter-notebook'"
+        },
+        {
+          "command": "notebook-graph.editAsText",
+          "when": "notebookType == 'jupyter-notebook'"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm ci --prefix web --no-audit --no-fund && node --test test/*.test.mjs web/test/*.test.mjs",
+    "package": "npm run build && vsce package --no-dependencies --baseContentUrl https://github.com/prituladima/dimka-4-invest/blob/master/vscode-plugins/graph --baseImagesUrl https://github.com/prituladima/dimka-4-invest/raw/master/vscode-plugins/graph --out dist/"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "0.28.2"
+  },
+  "icon": "icon.png"
+}
