@@ -64,10 +64,9 @@ const ICONS = {
   "3d": '<svg viewBox="0 0 48 36"><path d="M24 19V3M24 19 6 30M24 19l18 11" class="axis"/><path d="M9 22c6-12 24-12 30 0-7 7-23 7-30 0Z"/></svg>',
   none: '<svg viewBox="0 0 48 36"><path d="M8 20l4-2 5 12 6-25h18"/><path d="M28 14l9 12M37 14l-9 12"/></svg>',
 };
-/** A cube with the side marked that the button shows. */
-const cubeIcon = (side) => `<svg viewBox="0 0 20 20"><path d="${side}" class="side"/><path d="M10 2 17 6V14L10 18 3 14V6ZM3 6 10 10 17 6M10 10V18"/></svg>`;
-const TOP_ICON = cubeIcon("M10 2 17 6 10 10 3 6Z");
-const SIDE_ICON = cubeIcon("M3 6 10 10V18L3 14Z");
+/** A box seen from the side, and the plane of x and y as it is seen from the top. */
+const SIDE_ICON = '<svg viewBox="0 0 22 22"><path d="M8.3 1 1.2 5 13.8 7.2 20.8 3.2ZM8.3 14.8 1.2 18.8 13.8 21 20.8 17ZM8.3 1V14.8M1.2 5V18.8M13.8 7.2V21M20.8 3.2V17"/></svg>';
+const TOP_ICON = '<svg viewBox="0 0 22 22"><path class="lines" d="M2.5 2.5H20.5V20.5H2.5ZM5.5 2.5V20.5M8.5 2.5V20.5M14.5 2.5V20.5M17.5 2.5V20.5M2.5 5.5H20.5M2.5 8.5H20.5M2.5 14.5H20.5M2.5 17.5H20.5"/><path d="M11.5 2.5V20.5M2.5 11.5H20.5"/></svg>';
 const MODES = [["2d", "2D"], ["3d", "3D"], ["none", "No graph"]];
 
 export class Editor {
@@ -289,7 +288,7 @@ export class Editor {
           this.graph.lookFromTop(fromTop);
           this.showSide();
         } });
-        this.views = el("div", { class: "views" }, look(true, TOP_ICON, "View from the top"), look(false, SIDE_ICON, "Back to the last view that was not from the top"));
+        this.views = el("div", { class: "views" }, look(false, SIDE_ICON, "3D: back to the last view that was not from the top"), look(true, TOP_ICON, "View from the top"));
         area.append(this.views);
       }
       area.append(el("div", { class: "tools" },
@@ -861,7 +860,7 @@ export class Editor {
 
   /** Marks the button of where the graph is seen from. */
   showSide() {
-    const [top, side] = this.views.children;
+    const [side, top] = this.views.children;
     top.classList.toggle("on", this.graph.isFromTop);
     side.classList.toggle("on", !this.graph.isFromTop);
   }

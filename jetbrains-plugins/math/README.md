@@ -46,7 +46,7 @@ or `pi/2`; empty is automatic), and whether it is **normal or logarithmic**. A s
 number is multiplied with: 10 is for 1, 10, 100. Further there are a **rectangular or polar** grid, which needs normal x and y
 axes, **radians or degrees**, and **real or complex** numbers.
 
-With complex numbers `√−4` is `2i`, and in 2D a complex number is a point of the plane. In 3D the two cubes beside it turn the graph to the view from the top, and back to the last one that was not from the top; the wheel zooms inside the cube, and Ctrl + wheel changes the size of the cube itself. **Use GPU** draws 3D graphs with the
+With complex numbers `√−4` is `2i`, and in 2D a complex number is a point of the plane. In 3D the grid beside it turns the graph to the view from the top, and the cube back to the last one that was not from the top; the wheel zooms inside the cube, and Ctrl + wheel changes the size of the cube itself. **Use GPU** draws 3D graphs with the
 graphics card; without one, or when it fails, the processor does it.
 
 A click on the coloured dot of a formula hides it; a right click opens its colours and, for surfaces, **Transparent**.
