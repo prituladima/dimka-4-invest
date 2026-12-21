@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Dmytro Prytula. SPDX-License-Identifier: MIT -->
 <!-- version and idea-version are filled in by Gradle -->
 <idea-plugin>
-  <id>com.prituladima.excayup</id>
+  <id>com.prituladima.excalidraw</id>
   <name>Excalidraw for Jupyter</name>
   <vendor>Dmytro Prytula</vendor>
   <description><![CDATA[
@@ -9,6 +9,8 @@
     It inserts a cell with a drawing: click the drawing to edit it, click another cell to finish.
     <br><br>
     The drawing is stored in the notebook itself. Other notebook viewers show it as a picture. Works offline.
+    <br><br>
+    Also opens <b>.excalidraw</b> files, the ones of excalidraw.com, with the same editor; File | New | Excalidraw Drawing makes one.
     <br><br>
     Copyright (c) 2026 Dmytro Prytula. Free and open source, under the MIT License: for any use, as long as this notice is kept.
   ]]></description>
@@ -28,6 +30,9 @@
   <extensions defaultExtensionNs="com.intellij">
     <lang.inspectionSuppressor language="Markdown"
                                implementationClass="com.prituladima.plugin.excalidraw.DrawingInspectionSuppressor"/>
+    <fileType name="Excalidraw" implementationClass="com.prituladima.plugin.excalidraw.DrawingFileType" fieldName="INSTANCE"
+              extensions="excalidraw"/>
+    <fileEditorProvider implementation="com.prituladima.plugin.excalidraw.DrawingFileEditorProvider"/>
   </extensions>
 
   <extensions defaultExtensionNs="org.jetbrains.plugins.notebooks">
@@ -36,16 +41,22 @@
   </extensions>
 
   <actions>
-    <action id="com.prituladima.excayup.InsertDrawingCell"
+    <action id="com.prituladima.excalidraw.InsertDrawingCell"
             class="com.prituladima.plugin.excalidraw.InsertDrawingCellAction"
             text="Excalidraw" description="Insert a cell with an Excalidraw drawing"
             icon="/icons/excalidraw.svg">
       <add-to-group group-id="JupyterToolbar.AddActionsPopup" anchor="after" relative-to-action="NotebookInsertMarkdownCellAction"/>
     </action>
+    <action id="com.prituladima.excalidraw.NewDrawingFile"
+            class="com.prituladima.plugin.excalidraw.NewDrawingFileAction"
+            text="Excalidraw Drawing" description="Create an .excalidraw file"
+            icon="/icons/excalidraw.svg">
+      <add-to-group group-id="NewGroup" anchor="after" relative-to-action="NewFile"/>
+    </action>
     <!-- Code | Markdown | SQL | Excalidraw under every cell -->
-    <group id="com.prituladima.excayup.NewCellsPanel">
+    <group id="com.prituladima.excalidraw.NewCellsPanel">
       <separator/>
-      <reference ref="com.prituladima.excayup.InsertDrawingCell"/>
+      <reference ref="com.prituladima.excalidraw.InsertDrawingCell"/>
       <add-to-group group-id="Jupyter.CreateNewCellsPanel" anchor="last"/>
     </group>
   </actions>

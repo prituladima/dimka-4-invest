@@ -18,6 +18,11 @@ ones as WebP of at most 1440 pixels.
 
 Works offline. Needs IntelliJ IDEA 2026.2 or 2026.3 with the Jupyter plugin.
 
+## .excalidraw files
+Files of [excalidraw.com](https://excalidraw.com) open in the same editor, with formulas, images and the dark theme; the text
+of the file is in the **Text** tab at the bottom of the editor. **File | New | Excalidraw Drawing** makes one. The plugin
+writes them as excalidraw.com does, so they can be opened there too, and it does not change a file only by opening it.
+
 ## How to build
 ```sh
 ./gradlew build buildPlugin    # Windows: gradlew.bat build buildPlugin
@@ -25,7 +30,7 @@ Works offline. Needs IntelliJ IDEA 2026.2 or 2026.3 with the Jupyter plugin.
 The first build downloads Node.js into `.gradle/`, to bundle Excalidraw.
 
 ## How to install
-Settings | Plugins | ⚙ | Install Plugin from Disk, and choose `build/distributions/exca-yup-<version>.zip`.
+Settings | Plugins | ⚙ | Install Plugin from Disk, and choose `build/distributions/jetbrains-excalidraw-<version>.zip`.
 
 ## How drawings are stored
 A drawing is a Markdown cell in the notebook, there are no other files:
@@ -44,6 +49,8 @@ A drawing is a Markdown cell in the notebook, there are no other files:
 | `DrawingCellFactory`, `DrawingCellView`, `DrawingPanel` | the cell: a picture, or the canvas |
 | `DrawingBrowser` | the browser, one per notebook, and the messages to and from the page |
 | `DrawingText` | the drawing as cell text |
+| `DrawingFileType`, `DrawingFileEditorProvider`, `DrawingFileEditor` | .excalidraw files |
+| `NewDrawingFileAction` | File &#124; New &#124; Excalidraw Drawing |
 
 The Jupyter plugin has no public API for this, so the plugin uses its internal classes and is limited to 2026.2 and 2026.3
 (`pluginUntilBuild` in `gradle.properties`). For a new IDE version, update the versions there, build, and try it out.

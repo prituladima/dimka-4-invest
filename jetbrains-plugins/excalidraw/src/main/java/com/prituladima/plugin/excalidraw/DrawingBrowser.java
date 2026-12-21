@@ -21,6 +21,7 @@ import com.intellij.openapi.editor.impl.EditorImpl;
 import com.intellij.openapi.fileChooser.FileChooser;
 import com.intellij.openapi.fileChooser.FileChooserDescriptor;
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
+import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.Key;
 import com.intellij.openapi.util.SystemInfo;
@@ -43,6 +44,7 @@ import org.jetbrains.annotations.Nullable;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import java.awt.AWTEvent;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.KeyboardFocusManager;
 import java.awt.datatransfer.DataFlavor;
@@ -68,14 +70,34 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * The browser with Excalidraw, see web/src/main.jsx. The drawings of a notebook editor share one, and at most one
- * drawing is open in it: a browser takes over 100 MB. It starts when a drawing is opened, not with the notebook. EDT only.
+ * drawing is open in it: a browser takes over 100 MB. It starts when a drawing is opened, not with the notebook. An editor
+ * of an .excalidraw file has one of its own. EDT only.
  */
 final class DrawingBrowser implements Disposable {
+  /** What is drawn in the browser: the drawing of a cell, or a file. */
+  interface Drawing extends Disposable {
+    /** The drawing was edited: the text to store, {@link DrawingText#EMPTY_SCENE} for an empty drawing of a cell. */
+    void sceneChanged(@NotNull String scene);
+
+    /** The picture of a cell's drawing, see {@link DrawingCellView#pictureReady}; files have none. */
+    default void pictureReady(@Nullable String light, @Nullable String dark) {
+    }
+
+    /** Another drawing is opened in the browser. */
+    void finish();
+
+    /** The text cannot be read, such as with the marks of a merge conflict: nothing was opened. */
+    default void broken(@NotNull String problem) {
+      finish();
+    }
+  }
+
   private static final Logger LOG = Logger.getInstance(DrawingBrowser.class);
-  private static final Key<DrawingBrowser> KEY = Key.create("excayup.browser");
+  private static final Key<DrawingBrowser> KEY = Key.create("excalidraw.browser");
   private static final String HOST = "excalidraw.localhost";
   private static final String RESOURCES = "/excalidraw/";
   private static final long MAX_FILE_BYTES = 30 * 1024 * 1024;
@@ -90,14 +112,18 @@ final class DrawingBrowser implements Disposable {
     KeyEvent.VK_G, KeyEvent.VK_V, KeyEvent.VK_Z, KeyEvent.VK_OPEN_BRACKET, KeyEvent.VK_CLOSE_BRACKET,
     KeyEvent.VK_COMMA, KeyEvent.VK_PERIOD, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT, KeyEvent.VK_HOME, KeyEvent.VK_END);
 
-  private final EditorImpl editor;
+  private final @Nullable Project project;
+  /** The notebook or the file, beside which images are looked for first. */
+  private final @Nullable VirtualFile file;
+  /** Of the editor around the drawings: they are dark on a dark one. */
+  private final Supplier<Color> background;
   private final JBCefBrowser browser;
   private final JBCefJSQuery messages;
   /** Calls made before the page has loaded; null once it has. */
   private List<String> waiting = new ArrayList<>();
   /** The views whose drawings are open or were, by the id the page knows them by. */
-  private final Map<String, DrawingCellView> views = new HashMap<>();
-  private DrawingCellView openView;
+  private final Map<String, Drawing> views = new HashMap<>();
+  private Drawing openView;
   /** Where the last image came from. */
   private static @Nullable VirtualFile lastFolder;
   private int lastId;
@@ -112,14 +138,23 @@ final class DrawingBrowser implements Disposable {
   static @NotNull DrawingBrowser of(@NotNull EditorImpl editor) {
     DrawingBrowser existing = editor.getUserData(KEY);
     if (existing != null) return existing;
-    DrawingBrowser created = new DrawingBrowser(editor);
+    DrawingBrowser created = new DrawingBrowser(editor.getProject(), editor.getVirtualFile(), editor::getBackgroundColor);
     editor.putUserData(KEY, created);
     EditorUtil.disposeWithEditor(editor, created);
     return created;
   }
 
-  private DrawingBrowser(EditorImpl editor) {
-    this.editor = editor;
+  /** The browser of the editor of an .excalidraw file, disposed with it. */
+  static @NotNull DrawingBrowser forFile(@NotNull Project project, @NotNull VirtualFile file, @NotNull Disposable parent) {
+    DrawingBrowser created = new DrawingBrowser(project, file, () -> EditorColorsManager.getInstance().getGlobalScheme().getDefaultBackground());
+    Disposer.register(parent, created);
+    return created;
+  }
+
+  private DrawingBrowser(@Nullable Project project, @Nullable VirtualFile file, @NotNull Supplier<Color> background) {
+    this.project = project;
+    this.file = file;
+    this.background = background;
     browser = JBCefBrowser.createBuilder().setOffScreenRendering(true).setEnableOpenDevToolsMenuItem(false).build();
     Disposer.register(this, browser);
     messages = JBCefJSQuery.create((JBCefBrowserBase)browser);
@@ -147,9 +182,13 @@ final class DrawingBrowser implements Disposable {
 
     ApplicationManager.getApplication().getMessageBus().connect(this).subscribe(EditorColorsManager.TOPIC, (EditorColorsListener)scheme ->
       ApplicationManager.getApplication().invokeLater(() -> {
-        if (!editor.isDisposed()) call("setDark", new JsonPrimitive(ColorUtil.isDark(editor.getBackgroundColor())));
+        if (!disposed) call("setDark", new JsonPrimitive(isDark()));
       }));
     IdeEventQueue.getInstance().addDispatcher((IdeEventQueue.NonLockedEventDispatcher)this::dispatchKey, this);
+  }
+
+  boolean isDark() {
+    return ColorUtil.isDark(background.get());
   }
 
   // ---- the page --------------------------------------------------------------------------------------
@@ -212,15 +251,15 @@ final class DrawingBrowser implements Disposable {
       if (calls != null) calls.forEach(this::execute);
       return;
     }
-    DrawingCellView view = views.get(message.get("id").getAsString());
+    Drawing view = views.get(message.get("id").getAsString());
     if (view == null) return;
     switch (type) {
       case "changed" ->
         view.sceneChanged(message.get("empty").getAsBoolean() ? DrawingText.EMPTY_SCENE : message.get("scene").getAsString());
       case "broken" -> {
         // Such as with the marks of a merge conflict: it stays as it is, to be corrected as text.
-        LOG.warn("Cannot read the cell: " + message.get("problem").getAsString());
-        if (view == openView) view.finish();
+        LOG.warn("Cannot read the drawing: " + message.get("problem").getAsString());
+        if (view == openView) view.broken(message.get("problem").getAsString());
       }
       case "picture" -> {
         JsonElement light = message.get("light");
@@ -238,9 +277,8 @@ final class DrawingBrowser implements Disposable {
   private void chooseFile(boolean onlyImages) {
     FileChooserDescriptor descriptor = FileChooserDescriptorFactory.singleFile().withTitle(onlyImages ? "Insert Image" : "Open File");
     if (onlyImages) descriptor.withFileFilter(file -> imageType(file.getName()) != null);
-    VirtualFile notebook = editor.getVirtualFile();
-    VirtualFile start = lastFolder != null && lastFolder.isValid() ? lastFolder : notebook == null ? null : notebook.getParent();
-    VirtualFile chosen = FileChooser.chooseFile(descriptor, browser.getComponent(), editor.getProject(), start);
+    VirtualFile start = lastFolder != null && lastFolder.isValid() ? lastFolder : file == null ? null : file.getParent();
+    VirtualFile chosen = FileChooser.chooseFile(descriptor, browser.getComponent(), project, start);
     if (chosen != null) lastFolder = chosen.getParent();
     JsonObject file = null;
     try {
@@ -315,16 +353,21 @@ final class DrawingBrowser implements Disposable {
   // ---- drawings --------------------------------------------------------------------------------------
 
   /** Opens the drawing of a cell, closing the one that is open, and returns the canvas to show in the cell. */
-  @NotNull JComponent open(@NotNull DrawingCellView view, @NotNull String scene, boolean dark) {
+  @NotNull JComponent open(@NotNull Drawing view, @NotNull String scene, boolean dark) {
+    return open(view, scene, dark, false);
+  }
+
+  /** Opens a drawing; with asFile, scene is the text of an .excalidraw file, and changes come back as such. */
+  @NotNull JComponent open(@NotNull Drawing view, @NotNull String scene, boolean dark, boolean asFile) {
     started = true;
     if (openView != null && openView != view) openView.finish();
     openView = view;
-    call("open", new JsonPrimitive(idOf(view)), new JsonPrimitive(scene), new JsonPrimitive(dark));
+    call("open", new JsonPrimitive(idOf(view)), new JsonPrimitive(scene), new JsonPrimitive(dark), new JsonPrimitive(asFile));
     return browser.getComponent();
   }
 
   /** Closes the drawing of a cell. Edits the page has not reported yet still arrive. Returns whether it had the focus. */
-  boolean close(@NotNull DrawingCellView view) {
+  boolean close(@NotNull Drawing view) {
     if (openView != view) return false;
     openView = null;
     call("close");
@@ -337,7 +380,7 @@ final class DrawingBrowser implements Disposable {
   }
 
   /** Asks for the picture of a drawing without opening it. */
-  void requestPicture(@NotNull DrawingCellView view, @NotNull String scene) {
+  void requestPicture(@NotNull Drawing view, @NotNull String scene) {
     if (!started) browser.createImmediately();  // it is not shown anywhere yet
     started = true;
     call("picture", new JsonPrimitive(idOf(view)), new JsonPrimitive(scene));
@@ -347,8 +390,8 @@ final class DrawingBrowser implements Disposable {
     browser.getCefBrowser().getUIComponent().requestFocusInWindow();
   }
 
-  private String idOf(DrawingCellView view) {
-    for (Map.Entry<String, DrawingCellView> entry : views.entrySet()) {
+  private String idOf(Drawing view) {
+    for (Map.Entry<String, Drawing> entry : views.entrySet()) {
       if (entry.getValue() == view) return entry.getKey();
     }
     String id = String.valueOf(++lastId);

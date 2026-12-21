@@ -11,8 +11,8 @@ const SHOWN = new RegExp(`^\\r?\\n${picture.replace(/[[\]().!]/g, "\\$&")}(?:\\r
 
 export const kind = {
   /** The renderer and the commands as package.json names them. */
-  renderer: "notebook-excalidraw-renderer",
-  command: "notebook-excalidraw",
+  renderer: "vsc-excalidraw-renderer",
+  command: "vsc-excalidraw",
   /** For style.js. */
   className: "excalidraw-scene",
   description: "Excalidraw drawings in the cells of a Jupyter notebook.",

@@ -1,8 +1,8 @@
 {
-  "name": "notebook-excalidraw",
+  "name": "vsc-excalidraw",
   "displayName": "Excalidraw for Jupyter",
-  "description": "Excalidraw drawings in the cells of a Jupyter notebook.",
-  "version": "0.1.0",
+  "description": "Excalidraw drawings in the cells of a Jupyter notebook, and .excalidraw files.",
+  "version": "0.2.0",
   "publisher": "prituladima",
   "author": "Dmytro Prytula",
   "license": "MIT",
@@ -30,7 +30,8 @@
   "type": "module",
   "main": "./dist/extension.cjs",
   "activationEvents": [
-    "onNotebook:jupyter-notebook"
+    "onNotebook:jupyter-notebook",
+    "onCustomEditor:vsc-excalidraw.file"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -41,7 +42,7 @@
   "contributes": {
     "notebookRenderer": [
       {
-        "id": "notebook-excalidraw-renderer",
+        "id": "vsc-excalidraw-renderer",
         "displayName": "Excalidraw cells",
         "entrypoint": {
           "extends": "vscode.markdown-it-renderer",
@@ -50,9 +51,21 @@
         "requiresMessaging": "optional"
       }
     ],
+    "customEditors": [
+      {
+        "viewType": "vsc-excalidraw.file",
+        "displayName": "Excalidraw",
+        "selector": [
+          {
+            "filenamePattern": "*.excalidraw"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
     "commands": [
       {
-        "command": "notebook-excalidraw.insert",
+        "command": "vsc-excalidraw.insert",
         "title": "Excalidraw",
         "category": "Notebook",
         "icon": {
@@ -62,27 +75,42 @@
         "shortTitle": "Excalidraw"
       },
       {
-        "command": "notebook-excalidraw.editAsText",
+        "command": "vsc-excalidraw.editAsText",
         "title": "Edit Excalidraw Cell as Text",
         "category": "Notebook"
+      },
+      {
+        "command": "vsc-excalidraw.newFile",
+        "title": "New Excalidraw Drawing",
+        "category": "Excalidraw",
+        "shortTitle": "Excalidraw Drawing"
       }
     ],
     "menus": {
       "notebook/toolbar": [
         {
-          "command": "notebook-excalidraw.insert",
+          "command": "vsc-excalidraw.insert",
           "group": "navigation/add@5",
           "when": "notebookType == 'jupyter-notebook' && isWorkspaceTrusted"
         }
       ],
       "commandPalette": [
         {
-          "command": "notebook-excalidraw.insert",
+          "command": "vsc-excalidraw.insert",
           "when": "notebookType == 'jupyter-notebook'"
         },
         {
-          "command": "notebook-excalidraw.editAsText",
+          "command": "vsc-excalidraw.editAsText",
           "when": "notebookType == 'jupyter-notebook'"
+        },
+        {
+          "command": "vsc-excalidraw.newFile"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "vsc-excalidraw.newFile",
+          "group": "file"
         }
       ]
     }

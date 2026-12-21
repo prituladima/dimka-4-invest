@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Excalidraw drawings in the cells of a Jupyter notebook: an extension for JupyterLab and Jupyter Notebook."""
 
-__version__ = "0.2.2"
+__version__ = "0.3.0"
 
 
 def _jupyter_labextension_paths():
-    return [{"src": "labextension", "dest": "jupyterlab-notebook-excalidraw"}]
+    return [{"src": "labextension", "dest": "notebook-excalidraw"}]

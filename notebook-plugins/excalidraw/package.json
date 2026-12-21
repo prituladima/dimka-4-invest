@@ -1,7 +1,7 @@
 {
-  "name": "jupyterlab-notebook-excalidraw",
-  "version": "0.2.2",
-  "description": "Excalidraw drawings in the cells of a Jupyter notebook",
+  "name": "notebook-excalidraw",
+  "version": "0.3.0",
+  "description": "Excalidraw drawings in the cells of a Jupyter notebook, and .excalidraw files",
   "license": "MIT",
   "author": "Dmytro Prytula",
   "homepage": "https://github.com/prituladima/jupyterlab_notebook_excalidraw",
@@ -27,10 +27,14 @@
     "sync-web": "node sync-web.mjs"
   },
   "dependencies": {
+    "@jupyterlab/application": "^4.0.0",
     "@jupyterlab/apputils": "^4.0.0",
     "@jupyterlab/coreutils": "^6.0.0",
+    "@jupyterlab/docregistry": "^4.0.0",
+    "@jupyterlab/filebrowser": "^4.0.0",
     "@jupyterlab/notebook": "^4.0.0",
     "@jupyterlab/rendermime": "^4.0.0",
+    "@jupyterlab/ui-components": "^4.0.0",
     "@lumino/widgets": "^2.0.0"
   },
   "devDependencies": {
@@ -38,7 +42,7 @@
   },
   "jupyterlab": {
     "extension": true,
-    "outputDir": "jupyterlab_notebook_excalidraw/labextension",
+    "outputDir": "notebook_excalidraw/labextension",
     "schemaDir": "schema"
   }
 }

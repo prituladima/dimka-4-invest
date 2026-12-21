@@ -27,3 +27,7 @@
 .jp-mod-drawingCanOpen .jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_excalidraw"]) > a { pointer-events: none; }
 .jp-mod-drawingCanOpen .jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_excalidraw"])::after, .jp-mod-drawingCanOpen .jp-MarkdownOutput:empty::after { content: "Click to activate"; color: var(--jp-ui-font-color2); font-size: var(--jp-ui-font-size1); }
 .jp-mod-drawingCanOpen .jp-MarkdownOutput:empty, .jp-mod-drawingCanOpen .jp-MarkdownOutput img[alt="Excalidraw drawing"] { cursor: pointer; }
+
+/* An .excalidraw file in a tab of its own. */
+.jp-SceneFile { overflow: hidden; }
+.jp-SceneFile iframe { display: block; width: 100%; height: 100%; border: 0; }

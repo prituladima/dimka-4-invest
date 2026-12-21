@@ -4,6 +4,7 @@
 // The part that runs in VS Code itself: finds the cells that renderer.js opens, and stores what is done there. The editor is
 // not here, as only the page of the notebook can show something in a cell.
 import * as vscode from "vscode";
+import { registerFileEditor } from "./file-editor.js";
 import { kind } from "./kind.js";
 
 const OPTIONS_KEY = "options";
@@ -64,6 +65,7 @@ class Session {
 }
 
 export function activate(context) {
+  registerFileEditor(context);
   const messaging = vscode.notebooks.createRendererMessaging(kind.renderer);
   const sessions = new Map();
   /** Cells whose text the user wants to see. */

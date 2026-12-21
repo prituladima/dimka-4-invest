@@ -1,19 +1,22 @@
 // Copyright (c) 2026 Dmytro Prytula
 // SPDX-License-Identifier: MIT
 
-// The page inside the IDE's browser. One page serves all drawings of a notebook, one at a time.
+// The page inside the IDE's browser. One page serves all drawings of a notebook, one at a time, or an .excalidraw file.
 //
 // The IDE calls window.drawing.*; the page answers with window.sendToIde(JSON):
 //   {type: "ready"}                          the page has loaded
-//   {type: "changed", id, scene, empty}      the drawing was edited; scene is the text to store
+//   {type: "changed", id, scene, empty}      the drawing was edited; scene is the text to store. For a file it is the
+//                                            whole file, as excalidraw.com saves it, and empty is always false
 //   {type: "picture", id, light, dark}       the drawing as a PNG or JPEG in Base64, null when it is empty; dark is the
 //                                            same for a dark theme, only for drawings with images
 //   {type: "broken", id, problem}            the text of the drawing cannot be read, so nothing was opened
 //   {type: "chooseFile", id, images}         a file is to be chosen, an image or any; the IDE answers with fileChosen
+//   {type: "flushed", id}                    after flush, which has sent the edits that were waiting
+// Drawings of files have no picture: the file is what other programs read.
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Excalidraw, MainMenu, exportToCanvas, getCommonBounds, hashElementsVersion, restore } from "@excalidraw/excalidraw";
+import { Excalidraw, MainMenu, exportToCanvas, getCommonBounds, hashElementsVersion, restore, serializeAsJSON } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
 import { readScene, writeScene } from "./format.js";
 import { MathTool } from "./math.jsx";
@@ -76,7 +79,8 @@ const filesOf = (elements) => Object.fromEntries(imagesIn(elements).map(({ fileI
 
 /** The part of the plane that is shown, and how large. */
 const viewOf = ({ scrollX, scrollY, zoom }) => ({ scrollX: Math.round(scrollX), scrollY: Math.round(scrollY), zoom: { value: Number(zoom.value.toFixed(3)) } });
-const viewKey = (appState) => JSON.stringify(viewOf(appState));
+/** Files do not keep where they are looked at from, as excalidraw.com does not: scrolling does not change them. */
+const viewKey = (appState) => open?.asFile ? "" : JSON.stringify(viewOf(appState));
 
 /** Identifies the content, to tell edits from mere selecting, scrolling and hovering. */
 const fingerprint = (elements, appState) =>
@@ -123,29 +127,33 @@ async function sendPicture(id, elements, appState) {
 }
 
 /**
- * The open drawing, or null: {id, elements, appState, timer}, and what the IDE has of it: content, a fingerprint, and view.
+ * The open drawing, or null: {id, asFile, elements, appState, timer}, and what the IDE has of it: content, a fingerprint, and view.
  * touched is true once the user has done something: what Excalidraw scrolls by itself before is not to be stored.
  */
 let open = null;
 for (const type of ["pointerdown", "wheel", "keydown"]) window.addEventListener(type, () => { if (open) open.touched = true; }, { capture: true, passive: true });
-/** What was stored last: {id, elements, appState}. */
+/** What was stored last: {id, asFile, elements, appState}. */
 let last = null;
 
 function save() {
   if (!open) return;
   clearTimeout(open.timer);
-  const { id, elements, appState } = open;
+  const { id, asFile, elements, appState } = open;
   if (!elements) return;
   const [content, view] = [fingerprint(elements, appState), viewKey(appState)];
   if (content === open.content && view === open.view) return;
   open.content = content;
   open.view = view;
-  last = { id, elements, appState };
+  last = { id, asFile, elements, appState };
   store(last);
 }
 
-function store({ id, elements, appState }) {
+function store({ id, asFile, elements, appState }) {
   const visible = elements.filter((element) => !element.isDeleted);
+  if (asFile) {
+    send({ type: "changed", id, scene: serializeAsJSON(visible, appState, filesOf(visible), "local"), empty: false });
+    return;
+  }
   const scale = pictureScale(visible);
   const scene = writeScene({
     type: "excalidraw",
@@ -240,9 +248,11 @@ function App() {
   const [container, setContainer] = useState(null);
 
   window.drawing = {
-    open(id, scene, dark) {
+    /** scene is the text of a cell, or with asFile that of an .excalidraw file. */
+    open(id, scene, dark, asFile = false) {
       save();
       open = null;
+      if (asFile && !scene.trim()) scene = "";  // a new file
       let loaded;
       try {
         loaded = load(scene);
@@ -253,7 +263,7 @@ function App() {
         return;
       }
       const { elements, appState, files, view } = loaded;
-      open = { id, content: null, view: null, touched: false, elements: null, appState: null, timer: 0 };
+      open = { id, asFile, content: null, view: null, touched: false, elements: null, appState: null, timer: 0 };
       const state = Object.fromEntries(STORED_STATE.map((key) => [key, appState[key]]));
       // A new key makes a new Excalidraw, with its own undo history.
       setShown((previous) => ({
@@ -266,6 +276,12 @@ function App() {
       save();
       open = null;
       flushSync(() => setShown(null));
+    },
+    /** Reports the last edits now, without waiting; then {type: "flushed", id}. */
+    flush() {
+      const id = open?.id;
+      save();
+      send({ type: "flushed", id });
     },
     insertFiles,
     fileChosen,

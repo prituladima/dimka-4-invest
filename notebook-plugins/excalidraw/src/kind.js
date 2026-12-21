@@ -10,7 +10,7 @@ const ANY_CAPTION = new RegExp(`<sub>Use the (?:\\[${plugin}\\]|\\[JetBrains\\]\
 const SHOWN = new RegExp(`^\\r?\\n${picture.replace(/[[\]().!]/g, "\\$&")}(?:\\r?\\n\\r?\\n${ANY_CAPTION})?`);
 
 export const kind = {
-  name: "jupyterlab-notebook-excalidraw",
+  name: "notebook-excalidraw",
   description: "Excalidraw drawings in the cells of a Jupyter notebook.",
   label: "Excalidraw",
   article: "an",

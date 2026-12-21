@@ -44,7 +44,7 @@ import java.util.Map;
  * The canvas is open when the Jupyter plugin's "rendered" flag of the Markdown cell is off, so its own actions work too:
  * Enter opens the selected drawing, running the cell closes it.
  */
-final class DrawingCellView extends CustomFoldingEditorCellViewComponent implements InputComponent {
+final class DrawingCellView extends CustomFoldingEditorCellViewComponent implements InputComponent, DrawingBrowser.Drawing {
   private static final Logger LOG = Logger.getInstance(DrawingCellView.class);
   /**
    * Pictures by scene. The IDE copies a cell's text but not its attachments; this finds the picture for the copy.
@@ -103,7 +103,8 @@ final class DrawingCellView extends CustomFoldingEditorCellViewComponent impleme
   }
 
   /** Closes the canvas, if it is open. */
-  void finish() {
+  @Override
+  public void finish() {
     JupyterMarkdownHelperKt.setMarkdownRendered(cell, true);
     closeCanvas();
   }
@@ -148,7 +149,8 @@ final class DrawingCellView extends CustomFoldingEditorCellViewComponent impleme
   // ---- drawing -> notebook ---------------------------------------------------------------------------
 
   /** The drawing was edited in the canvas. */
-  void sceneChanged(@NotNull String newScene) {
+  @Override
+  public void sceneChanged(@NotNull String newScene) {
     NotebookCellLines.Interval interval = disposed ? null : cell.getIntervalOrNull();
     if (interval == null) return;
     Document document = editor.getDocument();
@@ -157,7 +159,7 @@ final class DrawingCellView extends CustomFoldingEditorCellViewComponent impleme
     if (DrawingText.sceneIn(text) == null) return;  // the cell was turned into something else
     scene = newScene;
     asLoaded = false;
-    WriteCommandAction.runWriteCommandAction(editor.getProject(), "Edit Drawing", "excayup." + System.identityHashCode(this), () ->
+    WriteCommandAction.runWriteCommandAction(editor.getProject(), "Edit Drawing", "excalidraw." + System.identityHashCode(this), () ->
       document.replaceString(range.getStartOffset(), range.getEndOffset(), DrawingText.withScene(text, newScene)));
   }
 
@@ -165,7 +167,8 @@ final class DrawingCellView extends CustomFoldingEditorCellViewComponent impleme
    * The canvas has drawn the picture of the current scene; light is null when the drawing is empty, and dark when the
    * drawing has no images.
    */
-  void pictureReady(@Nullable String light, @Nullable String dark) {
+  @Override
+  public void pictureReady(@Nullable String light, @Nullable String dark) {
     if (disposed) return;
     if (light == null) {
       panel.setPicture(null);
