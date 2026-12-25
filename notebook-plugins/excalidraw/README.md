@@ -17,9 +17,9 @@ Adds an **Excalidraw** button to the toolbar of Jupyter notebooks: drawings in t
   saved when you save them.
 
 Works offline, with JupyterLab 4.2 or newer and Jupyter Notebook 7.2 or newer. Works together with
-[Math](https://github.com/prituladima/jupyterlab_notebook_math) and [Graph](https://github.com/prituladima/jupyterlab_notebook_graph).
+[Math](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/math) and [Graph](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/graph).
 
-The cells are the same as those of [jetbrains_notebook_excalidraw](https://github.com/prituladima/jetbrains_notebook_excalidraw), the plugin for
+The cells are the same as those of [jetbrains-plugins/excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw), the plugin for
 IntelliJ IDEA and other JetBrains IDEs: a notebook can be edited with both.
 
 ## How to install
@@ -36,7 +36,7 @@ dependencies:
   - git
   - pip
   - pip:
-      - git+https://github.com/prituladima/jupyterlab_notebook_excalidraw
+      - git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/excalidraw
 ```
 
 ```
@@ -48,7 +48,7 @@ jupyter lab
 Or in an environment that has JupyterLab, Node.js 20 or newer, and Git:
 
 ```
-pip install git+https://github.com/prituladima/jupyterlab_notebook_excalidraw
+pip install "git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/excalidraw"
 ```
 
 `pip uninstall notebook-excalidraw` removes it; the notebooks stay readable.
@@ -72,7 +72,7 @@ python -m build --wheel      # makes dist/notebook_excalidraw-0.3.0-py3-none-any
 - `src/` is the extension; `src/kind.js` has what is special about Excalidraw, the rest is the same in all three extensions.
   `src/file.js` opens .excalidraw files.
 - `web/` is the editor, a page in an iframe. It is developed in
-  [jetbrains_notebook_excalidraw](https://github.com/prituladima/jetbrains_notebook_excalidraw): `npm run sync-web` copies it from there.
+  [jetbrains-plugins/excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw): `npm run sync-web` copies it from there.
 - After a change delete `notebook_excalidraw/labextension`, or run `npm run build`, before making the `.whl`: it is not built again
   when it is there.
 

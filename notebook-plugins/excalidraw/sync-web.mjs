@@ -1,24 +1,15 @@
 // Copyright (c) 2026 Dmytro Prytula
 // SPDX-License-Identifier: MIT
 
-// Copies web/ from the plugin for JetBrains IDEs, where the page is developed: from GitHub, or from a folder given as the
-// argument.
-import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Copies web/ from the plugin for JetBrains IDEs in this repository, where the page is developed.
+import { cpSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const REPOSITORY = "https://github.com/prituladima/jetbrains_notebook_excalidraw";
-let from = process.argv[2];
-let clone = null;
-if (!from) {
-  clone = mkdtempSync(join(tmpdir(), "sync-web-"));
-  execFileSync("git", ["clone", "--quiet", "--depth", "1", REPOSITORY, clone], { stdio: "inherit" });
-  from = join(clone, "web");
-}
-if (!existsSync(join(from, "src"))) throw new Error(`No web/ of jetbrains_notebook_excalidraw in ${from}`);
+const from = fileURLToPath(new URL("../../jetbrains-plugins/excalidraw/web", import.meta.url));
+const to = fileURLToPath(new URL("web", import.meta.url));
+if (!existsSync(join(from, "src"))) throw new Error(`No web/ of jetbrains-plugins/excalidraw in ${from}`);
 for (const path of ["src", "test", "licenses", "package.json", "package-lock.json", "build.mjs"]) {
-  rmSync(`web/${path}`, { recursive: true, force: true });
-  if (existsSync(join(from, path))) cpSync(join(from, path), `web/${path}`, { recursive: true });
+  rmSync(join(to, path), { recursive: true, force: true });
+  if (existsSync(join(from, path))) cpSync(join(from, path), join(to, path), { recursive: true });
 }
-if (clone) rmSync(clone, { recursive: true, force: true });

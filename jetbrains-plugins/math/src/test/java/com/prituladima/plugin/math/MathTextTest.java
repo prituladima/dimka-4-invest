@@ -113,7 +113,7 @@ class MathTextTest {
   @Test
   void theLineOfOlderVersionsIsReplaced() throws IOException {
     String cell = Files.readString(Path.of("web/test/cell.md"));
-    String old = cell.replaceFirst("<sub>.*", "<sub>Use the [jetbrains_notebook_math_WYSIWYG](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG) plugin to edit this math. It is free and open source.</sub>\n\nMy text");
+    String old = cell.replaceFirst("<sub>.*", "<sub>Use the [jetbrains_notebook_math_WYSIWYG](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math) plugin to edit this math. It is free and open source.</sub>\n\nMy text");
     assertTrue(old.contains("[jetbrains_notebook_math_WYSIWYG]"), old);
     assertEquals(cell + "\n\nMy text", MathText.withScene(old, MathText.sceneIn(old), null));
   }

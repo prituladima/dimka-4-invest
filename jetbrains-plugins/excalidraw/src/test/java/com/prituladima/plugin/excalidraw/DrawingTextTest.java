@@ -110,7 +110,7 @@ class DrawingTextTest {
   @Test
   void theLineOfOlderVersionsIsReplaced() throws IOException {
     String cell = Files.readString(Path.of("web/test/cell.md"));
-    String old = cell.replaceFirst("<sub>.*", "<sub>Use the [jetbrains_notebook_excalidraw](https://github.com/prituladima/jetbrains_notebook_excalidraw) plugin to edit this drawing. It is free and open source.</sub>\n\nMy text");
+    String old = cell.replaceFirst("<sub>.*", "<sub>Use the [jetbrains_notebook_excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw) plugin to edit this drawing. It is free and open source.</sub>\n\nMy text");
     assertTrue(old.contains("[jetbrains_notebook_excalidraw]"), old);
     assertEquals(cell + "\n\nMy text", DrawingText.withScene(old, DrawingText.sceneIn(old)));
   }

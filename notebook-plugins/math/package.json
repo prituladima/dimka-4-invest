@@ -4,10 +4,11 @@
   "description": "Formulas that look like formulas while you type them, with 2D and 3D graphs, in the cells of a Jupyter notebook",
   "license": "MIT",
   "author": "Dmytro Prytula",
-  "homepage": "https://github.com/prituladima/jupyterlab_notebook_math",
+  "homepage": "https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/math",
   "repository": {
     "type": "git",
-    "url": "https://github.com/prituladima/jupyterlab_notebook_math.git"
+    "url": "https://github.com/prituladima/dimka-4-invest.git",
+    "directory": "notebook-plugins/math"
   },
   "keywords": [
     "jupyter",

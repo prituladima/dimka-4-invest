@@ -46,7 +46,7 @@ final class DrawingText {
   private static final String PICTURE = "![Excalidraw drawing](attachment:" + ATTACHMENT + ")";
   static final String PLUGIN = "jetbrains_notebook_excalidraw";
   private static final String CAPTION =
-    "<sub>Use the [JetBrains](https://github.com/prituladima/" + PLUGIN + ") or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_excalidraw) plugin to edit this drawing. It is free and open source.</sub>";
+    "<sub>Use the [JetBrains](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw) or [JupyterLab](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/excalidraw) plugin to edit this drawing. It is free and open source.</sub>";
   /** The caption as this or an older version has written it. */
   private static final String ANY_CAPTION =
     "<sub>Use the (?:\\[" + PLUGIN + "]|\\[JetBrains]\\([^)\\s]*\\) or \\[JupyterLab])\\([^)\\s]*\\) plugin to edit this drawing[^<\\n]*</sub>";

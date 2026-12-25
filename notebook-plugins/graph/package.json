@@ -4,10 +4,11 @@
   "description": "Graphs of vertices and edges, written as text or drawn with the mouse, in the cells of a Jupyter notebook",
   "license": "MIT",
   "author": "Dmytro Prytula",
-  "homepage": "https://github.com/prituladima/jupyterlab_notebook_graph",
+  "homepage": "https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/graph",
   "repository": {
     "type": "git",
-    "url": "https://github.com/prituladima/jupyterlab_notebook_graph.git"
+    "url": "https://github.com/prituladima/dimka-4-invest.git",
+    "directory": "notebook-plugins/graph"
   },
   "keywords": [
     "jupyter",

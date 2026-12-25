@@ -16,8 +16,8 @@ export const kind = {
   article: "an",
   /** What the page adds to its window, see web/src/main.jsx. */
   global: "drawing",
-  /** How the address of the plugin for JetBrains IDEs begins, in any version of the line below the picture. */
-  home: "https://github.com/prituladima/jetbrains_notebook_excalidraw",
+  /** The link to the plugin for JetBrains IDEs in the line below the picture, also as older versions have written it. */
+  link: 'a:is([href*="/jetbrains-plugins/excalidraw"], [href*="/jetbrains_notebook_excalidraw"])',
   height: 560,
   attachment: "excalidraw.png",
   /** What the IDE stores for dark themes, only of drawings with images: their colours cannot simply be turned around. */
@@ -29,7 +29,7 @@ export const kind = {
       start: "<!-- excalidraw",
       isText: (scene) => scene.startsWith("{") && scene.slice(0, 60).includes('"type": "excalidraw"'),
       picture,
-      caption: `<sub>Use the [JetBrains](https://github.com/prituladima/${plugin}) or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_excalidraw) plugin to edit this drawing. It is free and open source.</sub>`,
+      caption: `<sub>Use the [JetBrains](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw) or [JupyterLab](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/excalidraw) plugin to edit this drawing. It is free and open source.</sub>`,
       restAfter: (text, end) => text.slice(end).replace(SHOWN, ""),
     }),
     hasImages: (text) => /"mimeType":\s?"image\/(?!svg)/.test(text),

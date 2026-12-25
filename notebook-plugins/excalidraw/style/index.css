@@ -22,10 +22,10 @@
 [data-jp-theme-light="false"] .jp-mod-drawingScene .jp-MarkdownOutput img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
 
 /* Which plugin to use is for those who have none. Here the line says what to do, unless the notebook cannot be changed. */
-.jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_excalidraw"]) { display: none; }
-.jp-mod-drawingCanOpen .jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_excalidraw"]) { display: inline-block; position: static; font-size: 0; line-height: 1.6; cursor: pointer; }
-.jp-mod-drawingCanOpen .jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_excalidraw"]) > a { pointer-events: none; }
-.jp-mod-drawingCanOpen .jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_excalidraw"])::after, .jp-mod-drawingCanOpen .jp-MarkdownOutput:empty::after { content: "Click to activate"; color: var(--jp-ui-font-color2); font-size: var(--jp-ui-font-size1); }
+.jp-MarkdownOutput sub:has(> a:is([href*="/jetbrains-plugins/excalidraw"], [href*="/jetbrains_notebook_excalidraw"])) { display: none; }
+.jp-mod-drawingCanOpen .jp-MarkdownOutput sub:has(> a:is([href*="/jetbrains-plugins/excalidraw"], [href*="/jetbrains_notebook_excalidraw"])) { display: inline-block; position: static; font-size: 0; line-height: 1.6; cursor: pointer; }
+.jp-mod-drawingCanOpen .jp-MarkdownOutput sub:has(> a:is([href*="/jetbrains-plugins/excalidraw"], [href*="/jetbrains_notebook_excalidraw"])) > a { pointer-events: none; }
+.jp-mod-drawingCanOpen .jp-MarkdownOutput sub:has(> a:is([href*="/jetbrains-plugins/excalidraw"], [href*="/jetbrains_notebook_excalidraw"]))::after, .jp-mod-drawingCanOpen .jp-MarkdownOutput:empty::after { content: "Click to activate"; color: var(--jp-ui-font-color2); font-size: var(--jp-ui-font-size1); }
 .jp-mod-drawingCanOpen .jp-MarkdownOutput:empty, .jp-mod-drawingCanOpen .jp-MarkdownOutput img[alt="Excalidraw drawing"] { cursor: pointer; }
 
 /* An .excalidraw file in a tab of its own. */

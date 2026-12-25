@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // The field that a formula is typed in: MathLive, and how names and signs become what they mean while typing. The plugin with
-// drawings, jetbrains_notebook_excalidraw, has the same file.
+// drawings, jetbrains-plugins/excalidraw, has the same file.
 import { MathfieldElement } from "mathlive";
 import { matrixLatex, withLoweredDifferential } from "./latex.js";
 

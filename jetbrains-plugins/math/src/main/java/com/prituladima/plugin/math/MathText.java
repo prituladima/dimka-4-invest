@@ -41,11 +41,10 @@ final class MathText {
   /** The cell text of a new scene. */
   static final String EMPTY = START + " -->";
   private static final String END = "-->";
-  static final String PLUGIN = "jetbrains_notebook_math_WYSIWYG";
 
   private static final String PICTURE = "![Math](attachment:" + ATTACHMENT + ")";
   private static final String CAPTION =
-    "<sub>Use the [JetBrains](https://github.com/prituladima/" + PLUGIN + ") or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_math) plugin to edit this math. It is free and open source.</sub>";
+    "<sub>Use the [JetBrains](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math) or [JupyterLab](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/math) plugin to edit this math. It is free and open source.</sub>";
   /** The caption as this or an older version has written it; the first one had the name WYSWYG. */
   private static final Pattern ANY_CAPTION = Pattern.compile(
     "<sub>Use the (?:\\[jetbrains_notebook_math_WYSI?WYG]|\\[JetBrains]\\([^)\\s]*\\) or \\[JupyterLab])\\([^)\\s]*\\) plugin to edit this math[^<\\n]*</sub>");

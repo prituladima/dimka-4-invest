@@ -44,7 +44,7 @@ final class GraphText {
 
   private static final String PICTURE = "![Graph](attachment:" + ATTACHMENT + ")";
   private static final String CAPTION =
-    "<sub>Use the [JetBrains](https://github.com/prituladima/" + PLUGIN + ") or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_graph) plugin to edit this graph. It is free and open source.</sub>";
+    "<sub>Use the [JetBrains](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/graph) or [JupyterLab](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/graph) plugin to edit this graph. It is free and open source.</sub>";
   /** The caption as this or another version has written it. */
   private static final Pattern ANY_CAPTION = Pattern.compile(
     "<sub>Use the (?:\\[" + PLUGIN + "]|\\[JetBrains]\\([^)\\s]*\\) or \\[JupyterLab])\\([^)\\s]*\\) plugin to edit this graph[^<\\n]*</sub>");

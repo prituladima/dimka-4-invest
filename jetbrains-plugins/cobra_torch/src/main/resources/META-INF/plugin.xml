@@ -3,7 +3,7 @@
 <idea-plugin>
   <id>com.prituladima.cobratorch</id>
   <name>Cobra torch</name>
-  <vendor email="prituladima@gmail.com" url="https://github.com/prituladima/cobra_torch">prituladima</vendor>
+  <vendor email="prituladima@gmail.com" url="https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/cobra_torch">prituladima</vendor>
 
   <depends>com.intellij.modules.platform</depends>
   <depends>org.jetbrains.plugins.terminal</depends>

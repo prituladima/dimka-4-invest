@@ -9,8 +9,8 @@ which this plugin is not affiliated with.
 ![A directed graph open inside a notebook](how_does_it_look.png)
 
 Works offline. Needs IntelliJ IDEA 2026.2 or 2026.3 with the Jupyter plugin. Works together with
-[jetbrains_notebook_excalidraw](https://github.com/prituladima/jetbrains_notebook_excalidraw) and
-[jetbrains_notebook_math_WYSIWYG](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG).
+[jetbrains-plugins/excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw) and
+[jetbrains-plugins/math](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math).
 
 ## The text
 Every line is one of these. Names and weights are numbers or any words without spaces.
@@ -74,7 +74,7 @@ The Jupyter plugin has no public API for this, so the plugin uses its internal c
 (`pluginUntilBuild` in `gradle.properties`). For a new IDE version, update the versions there, build, and try it out.
 
 ## JupyterLab
-[jupyterlab_notebook_graph](https://github.com/prituladima/jupyterlab_notebook_graph) is the same for JupyterLab and Jupyter Notebook. The
+[notebook-plugins/graph](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/graph) is the same for JupyterLab and Jupyter Notebook. The
 cells are the same too: a notebook can be edited with both.
 
 ## License

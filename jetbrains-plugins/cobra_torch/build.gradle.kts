@@ -123,7 +123,7 @@ intellijPlatform {
             val markdown = readme.substring(from.range.last + 1).substringBefore(end)
             val html = org.commonmark.renderer.html.HtmlRenderer.builder().build()
                 .render(org.commonmark.parser.Parser.builder().build().parse(markdown))
-            val raw = repo.trimEnd('/').replace("https://github.com/", "https://raw.githubusercontent.com/") + "/master/"
+            val raw = repo.trimEnd('/').replace("https://github.com/", "https://raw.githubusercontent.com/") + "/master/jetbrains-plugins/cobra_torch/"
             html.replace(Regex("""src="(?!https?:)([^"]+)"""")) { "src=\"$raw${it.groupValues[1]}\"" }
         }
         ideaVersion {

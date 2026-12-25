@@ -12,7 +12,7 @@ const SCENE = 'directed\n\n1 2 5';
 
 test("a cell as the IDE plugin writes it", async () => {
   const cell = text.withScene(text.empty, SCENE);
-  assert.ok(cell.startsWith(`${text.empty.replace(" -->", "")}\n${SCENE}\n-->\n${kind.picture}\n\n<sub>Use the [JetBrains](https://github.com/prituladima/jetbrains_notebook_graph) or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_graph) plugin`), cell);
+  assert.ok(cell.startsWith(`${text.empty.replace(" -->", "")}\n${SCENE}\n-->\n${kind.picture}\n\n<sub>Use the [JetBrains](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/graph) or [JupyterLab](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/graph) plugin`), cell);
   assert.ok(cell.endsWith("plugin to edit this graph. It is free and open source.</sub>"));
   assert.equal(await text.sceneIn(cell), SCENE);
   assert.equal(text.withScene(cell, SCENE), cell);
@@ -50,7 +50,7 @@ test("scenes that old versions have packed", async () => {
 
 test("the line of older versions is replaced", async () => {
   const cell = text.withScene(text.empty, SCENE);
-  const old = cell.replace(/<sub>.*/, "<sub>Use the [jetbrains_notebook_graph](https://github.com/prituladima/jetbrains_notebook_graph) plugin to edit this graph. It is free and open source.</sub>\n\nMy text");
+  const old = cell.replace(/<sub>.*/, "<sub>Use the [jetbrains_notebook_graph](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/graph) plugin to edit this graph. It is free and open source.</sub>\n\nMy text");
   assert.ok(old.includes("[jetbrains_notebook_graph]"));
   assert.equal(text.withScene(old, await text.sceneIn(old)), `${cell}\n\nMy text`);
 });

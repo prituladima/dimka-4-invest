@@ -4,10 +4,11 @@
   "description": "Excalidraw drawings in the cells of a Jupyter notebook, and .excalidraw files",
   "license": "MIT",
   "author": "Dmytro Prytula",
-  "homepage": "https://github.com/prituladima/jupyterlab_notebook_excalidraw",
+  "homepage": "https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/excalidraw",
   "repository": {
     "type": "git",
-    "url": "https://github.com/prituladima/jupyterlab_notebook_excalidraw.git"
+    "url": "https://github.com/prituladima/dimka-4-invest.git",
+    "directory": "notebook-plugins/excalidraw"
   },
   "keywords": [
     "jupyter",

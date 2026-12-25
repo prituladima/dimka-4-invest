@@ -12,13 +12,13 @@ can be drawn right away in 2D and 3D.
 - Select another cell, or press **✓ Done**, to finish. Changes are stored in the notebook while you make them.
 - Leave a cell while a slider is playing (▶) or a 3D graph is turning, and it is stored as an animated GIF: 5 seconds there and 5 back. It takes a few seconds, while you can go on.
 - Press **?** in the editor for the keys and examples. What it can draw and calculate, and all settings, are described in the
-  [README of the IDE plugin](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG#readme), which has the same editor.
+  [README of the IDE plugin](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math#readme), which has the same editor.
 - **Edit Math Cell as Text** in the command palette (Ctrl + Shift + C) shows what is stored.
 
 Works offline, with JupyterLab 4.2 or newer and Jupyter Notebook 7.2 or newer. Works together with
-[Excalidraw](https://github.com/prituladima/jupyterlab_notebook_excalidraw) and [Graph](https://github.com/prituladima/jupyterlab_notebook_graph).
+[Excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/excalidraw) and [Graph](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/graph).
 
-The cells are the same as those of [jetbrains_notebook_math_WYSIWYG](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG), the plugin for
+The cells are the same as those of [jetbrains-plugins/math](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math), the plugin for
 IntelliJ IDEA and other JetBrains IDEs: a notebook can be edited with both.
 
 ## How to install
@@ -35,7 +35,7 @@ dependencies:
   - git
   - pip
   - pip:
-      - git+https://github.com/prituladima/jupyterlab_notebook_math
+      - git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/math
 ```
 
 ```
@@ -47,7 +47,7 @@ jupyter lab
 Or in an environment that has JupyterLab, Node.js 20 or newer, and Git:
 
 ```
-pip install git+https://github.com/prituladima/jupyterlab_notebook_math
+pip install "git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/math"
 ```
 
 `pip uninstall jupyterlab-notebook-math` removes it; the notebooks stay readable.
@@ -70,7 +70,7 @@ python -m build --wheel      # makes dist/jupyterlab_notebook_math-0.9.0-py3-non
 
 - `src/` is the extension; `src/kind.js` has what is special about Math, the rest is the same in all three extensions.
 - `web/` is the editor, a page in an iframe. It is developed in
-  [jetbrains_notebook_math_WYSIWYG](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG): `npm run sync-web` copies it from there.
+  [jetbrains-plugins/math](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math): `npm run sync-web` copies it from there.
 - After a change delete `jupyterlab_notebook_math/labextension`, or run `npm run build`, before making the `.whl`: it is not built again
   when it is there.
 

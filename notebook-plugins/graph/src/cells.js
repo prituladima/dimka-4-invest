@@ -299,7 +299,7 @@ class NotebookCells {
     cell.node.addEventListener("click", (event) => {
       if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || !canOpen()) return;
       const { target } = event;
-      const isHint = target.matches(`.jp-MarkdownOutput:empty, .jp-MarkdownOutput sub:has(> a[href^="${kind.home}"])`);
+      const isHint = target.matches(`.jp-MarkdownOutput:empty, .jp-MarkdownOutput sub:has(> ${kind.link})`);
       if (isHint || target.tagName === "IMG" && target.alt === kind.pictureName) this.open(cell);
     });
     cell.renderedChanged.connect((_, rendered) => {

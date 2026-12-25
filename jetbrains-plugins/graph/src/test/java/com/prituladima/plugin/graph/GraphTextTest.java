@@ -74,7 +74,7 @@ class GraphTextTest {
   @Test
   void theLineOfOlderVersionsIsReplaced() throws IOException {
     String cell = Files.readString(Path.of("web/test/cell.md"));
-    String old = cell.replaceFirst("<sub>.*", "<sub>Use the [jetbrains_notebook_graph](https://github.com/prituladima/jetbrains_notebook_graph) plugin to edit this graph. It is free and open source.</sub>\n\nMy text");
+    String old = cell.replaceFirst("<sub>.*", "<sub>Use the [jetbrains_notebook_graph](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/graph) plugin to edit this graph. It is free and open source.</sub>\n\nMy text");
     assertTrue(old.contains("[jetbrains_notebook_graph]"), old);
     assertEquals(cell + "\n\nMy text", GraphText.withScene(old, GraphText.sceneIn(old)));
   }

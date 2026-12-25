@@ -7,7 +7,6 @@ import { cellText } from "./cell-text.js";
 
 const pictureName = "Math";
 const picture = `![${pictureName}](attachment:math.png)`;
-const plugin = "jetbrains_notebook_math_WYSIWYG";
 /** The caption as any version has written it; the first one had the name WYSWYG. */
 const ANY_CAPTION = /<sub>Use the (?:\[jetbrains_notebook_math_WYSI?WYG\]|\[JetBrains\]\([^)\s]*\) or \[JupyterLab\])\([^)\s]*\) plugin to edit this math[^<\n]*<\/sub>/;
 
@@ -18,8 +17,8 @@ export const kind = {
   article: "a",
   /** What the page adds to its window, see web/src/main.js. */
   global: "math",
-  /** How the address of the plugin for JetBrains IDEs begins, in any version of the line below the picture. */
-  home: "https://github.com/prituladima/jetbrains_notebook_math",
+  /** The link to the plugin for JetBrains IDEs in the line below the picture, also as older versions have written it. */
+  link: 'a:is([href*="/jetbrains-plugins/math"], [href*="/jetbrains_notebook_math"])',
   height: 480,
   emptyHeight: 140,
   attachment: "math.png",
@@ -45,7 +44,7 @@ export const kind = {
     start: "<!-- math-cell",
     isText: (scene) => scene.startsWith("mode: "),
     picture,
-    caption: `<sub>Use the [JetBrains](https://github.com/prituladima/${plugin}) or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_math) plugin to edit this math. It is free and open source.</sub>`,
+    caption: `<sub>Use the [JetBrains](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math) or [JupyterLab](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/math) plugin to edit this math. It is free and open source.</sub>`,
     restAfter(text, end, isEmpty) {
       const caption = ANY_CAPTION.exec(text.slice(end));
       return caption ? text.slice(end + caption.index + caption[0].length) : isEmpty ? text.slice(end) : "";

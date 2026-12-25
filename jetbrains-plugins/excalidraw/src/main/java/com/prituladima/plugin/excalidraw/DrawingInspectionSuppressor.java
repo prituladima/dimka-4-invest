@@ -22,7 +22,7 @@ public final class DrawingInspectionSuppressor implements InspectionSuppressor {
     for (PsiElement e = element; e != null && !(e instanceof PsiFile); e = e.getParent()) {
       if (e.getTextLength() <= MAX_LINK_LENGTH) {
         String text = e.getText();
-        if (text.contains("attachment:" + DrawingText.ATTACHMENT) || text.contains(DrawingText.PLUGIN)) return true;
+        if (text.contains("attachment:" + DrawingText.ATTACHMENT) || text.contains(DrawingText.PLUGIN) || text.contains("/jetbrains-plugins/excalidraw)")) return true;
       }
       if (e.getText().startsWith("<!-- excalidraw")) return true;
     }

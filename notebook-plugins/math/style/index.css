@@ -22,8 +22,8 @@
 [data-jp-theme-light="false"] .jp-mod-mathScene .jp-MarkdownOutput img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
 
 /* Which plugin to use is for those who have none. Here the line says what to do, unless the notebook cannot be changed. */
-.jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_math"]) { display: none; }
-.jp-mod-mathCanOpen .jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_math"]) { display: inline-block; position: static; font-size: 0; line-height: 1.6; cursor: pointer; }
-.jp-mod-mathCanOpen .jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_math"]) > a { pointer-events: none; }
-.jp-mod-mathCanOpen .jp-MarkdownOutput sub:has(> a[href^="https://github.com/prituladima/jetbrains_notebook_math"])::after, .jp-mod-mathCanOpen .jp-MarkdownOutput:empty::after { content: "Click to activate"; color: var(--jp-ui-font-color2); font-size: var(--jp-ui-font-size1); }
+.jp-MarkdownOutput sub:has(> a:is([href*="/jetbrains-plugins/math"], [href*="/jetbrains_notebook_math"])) { display: none; }
+.jp-mod-mathCanOpen .jp-MarkdownOutput sub:has(> a:is([href*="/jetbrains-plugins/math"], [href*="/jetbrains_notebook_math"])) { display: inline-block; position: static; font-size: 0; line-height: 1.6; cursor: pointer; }
+.jp-mod-mathCanOpen .jp-MarkdownOutput sub:has(> a:is([href*="/jetbrains-plugins/math"], [href*="/jetbrains_notebook_math"])) > a { pointer-events: none; }
+.jp-mod-mathCanOpen .jp-MarkdownOutput sub:has(> a:is([href*="/jetbrains-plugins/math"], [href*="/jetbrains_notebook_math"]))::after, .jp-mod-mathCanOpen .jp-MarkdownOutput:empty::after { content: "Click to activate"; color: var(--jp-ui-font-color2); font-size: var(--jp-ui-font-size1); }
 .jp-mod-mathCanOpen .jp-MarkdownOutput:empty, .jp-mod-mathCanOpen .jp-MarkdownOutput img[alt="Math"] { cursor: pointer; }

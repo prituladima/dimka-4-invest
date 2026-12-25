@@ -25,7 +25,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/prituladima/jupyterlab_notebook_graph"
+Homepage = "https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/graph"
 
 [tool.hatch.build.targets.sdist]
 artifacts = ["jupyterlab_notebook_graph/labextension"]

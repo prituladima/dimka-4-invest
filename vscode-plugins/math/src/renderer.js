@@ -86,7 +86,7 @@ function rendered(item) {
   }
   preview.classList.toggle("own-colors", !!kind.text.hasImages?.(text));
   for (const image of preview.querySelectorAll("img")) if (image.alt === kind.pictureName) showPicture(id, image);
-  const caption = [...preview.querySelectorAll("sub")].find((sub) => sub.querySelector(`a[href^="${kind.home}"]`));
+  const caption = [...preview.querySelectorAll("sub")].find((sub) => sub.querySelector(kind.link));
   const hint = el("div", "scene-hint", HINT);
   if (caption) caption.replaceWith(hint);
   else preview.append(hint);

@@ -11,13 +11,13 @@ mouse. Inspired by the [graph editor of CS Academy](https://csacademy.com/app/gr
 - Click the picture, or select the cell and press Enter, to edit it.
 - Select another cell, or press **✓ Done**, to finish. Changes are stored in the notebook while you make them.
 - A line of the text is `from to weight`, `from to`, or just `vertex`. More is in the
-  [README of the IDE plugin](https://github.com/prituladima/jetbrains_notebook_graph#readme), which has the same editor.
+  [README of the IDE plugin](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/graph#readme), which has the same editor.
 - **Edit Graph Cell as Text** in the command palette (Ctrl + Shift + C) shows what is stored.
 
 Works offline, with JupyterLab 4.2 or newer and Jupyter Notebook 7.2 or newer. Works together with
-[Excalidraw](https://github.com/prituladima/jupyterlab_notebook_excalidraw) and [Math](https://github.com/prituladima/jupyterlab_notebook_math).
+[Excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/excalidraw) and [Math](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/math).
 
-The cells are the same as those of [jetbrains_notebook_graph](https://github.com/prituladima/jetbrains_notebook_graph), the plugin for
+The cells are the same as those of [jetbrains-plugins/graph](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/graph), the plugin for
 IntelliJ IDEA and other JetBrains IDEs: a notebook can be edited with both.
 
 ## How to install
@@ -34,7 +34,7 @@ dependencies:
   - git
   - pip
   - pip:
-      - git+https://github.com/prituladima/jupyterlab_notebook_graph
+      - git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/graph
 ```
 
 ```
@@ -46,7 +46,7 @@ jupyter lab
 Or in an environment that has JupyterLab, Node.js 20 or newer, and Git:
 
 ```
-pip install git+https://github.com/prituladima/jupyterlab_notebook_graph
+pip install "git+https://github.com/prituladima/dimka-4-invest#subdirectory=notebook-plugins/graph"
 ```
 
 `pip uninstall jupyterlab-notebook-graph` removes it; the notebooks stay readable.
@@ -69,7 +69,7 @@ python -m build --wheel      # makes dist/jupyterlab_notebook_graph-0.1.2-py3-no
 
 - `src/` is the extension; `src/kind.js` has what is special about Graph, the rest is the same in all three extensions.
 - `web/` is the editor, a page in an iframe. It is developed in
-  [jetbrains_notebook_graph](https://github.com/prituladima/jetbrains_notebook_graph): `npm run sync-web` copies it from there.
+  [jetbrains-plugins/graph](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/graph): `npm run sync-web` copies it from there.
 - After a change delete `jupyterlab_notebook_graph/labextension`, or run `npm run build`, before making the `.whl`: it is not built again
   when it is there.
 

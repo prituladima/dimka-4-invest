@@ -17,7 +17,7 @@ It looks like the rest of the IDE, in light and dark themes.
 
 Click another cell, ✓ in the cell's toolbar, or press Shift+Enter to finish; click the cell (or press Enter) to edit it.
 Works offline. Needs IntelliJ IDEA 2026.2 or 2026.3 with the Jupyter plugin. Works together with
-[jetbrains_notebook_excalidraw](https://github.com/prituladima/jetbrains_notebook_excalidraw): cells of both can be mixed.
+[jetbrains-plugins/excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw): cells of both can be mixed.
 
 ## What to type
 | type | get |
@@ -139,7 +139,7 @@ The Jupyter plugin has no public API for this, so the plugin uses its internal c
 (`pluginUntilBuild` in `gradle.properties`). For a new IDE version, update the versions there, build, and try it out.
 
 ## JupyterLab
-[jupyterlab_notebook_math](https://github.com/prituladima/jupyterlab_notebook_math) is the same for JupyterLab and Jupyter Notebook. The
+[notebook-plugins/math](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/math) is the same for JupyterLab and Jupyter Notebook. The
 cells are the same too: a notebook can be edited with both.
 
 ## License

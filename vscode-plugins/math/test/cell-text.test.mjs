@@ -12,7 +12,7 @@ const SCENE = 'mode: 2d\nformula: y=x^2';
 
 test("a cell as the IDE plugin writes it", async () => {
   const cell = text.withScene(text.empty, SCENE);
-  assert.ok(cell.startsWith(`${text.empty.replace(" -->", "")}\n${SCENE}\n-->\n${kind.picture}\n\n<sub>Use the [JetBrains](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG) or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_math) plugin`), cell);
+  assert.ok(cell.startsWith(`${text.empty.replace(" -->", "")}\n${SCENE}\n-->\n${kind.picture}\n\n<sub>Use the [JetBrains](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math) or [JupyterLab](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/math) plugin`), cell);
   assert.ok(cell.endsWith("plugin to edit this math. It is free and open source.</sub>"));
   assert.equal(await text.sceneIn(cell), SCENE);
   assert.equal(text.withScene(cell, SCENE), cell);
@@ -57,7 +57,7 @@ test("formulas without a graph", () => {
 
 test("the line of older versions is replaced", async () => {
   const cell = text.withScene(text.empty, SCENE);
-  const old = cell.replace(/<sub>.*/, "<sub>Use the [jetbrains_notebook_math_WYSIWYG](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG) plugin to edit this math. It is free and open source.</sub>\n\nMy text");
+  const old = cell.replace(/<sub>.*/, "<sub>Use the [jetbrains_notebook_math_WYSIWYG](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math) plugin to edit this math. It is free and open source.</sub>\n\nMy text");
   assert.ok(old.includes("[jetbrains_notebook_math_WYSIWYG]"));
   assert.equal(text.withScene(old, await text.sceneIn(old)), `${cell}\n\nMy text`);
 });

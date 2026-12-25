@@ -9,7 +9,7 @@ Adds an **Excalidraw** button next to Code, Markdown and SQL under every cell of
 - The button inserts a cell with a drawing and opens it.
 - Click a drawing (or select its cell and press Enter) to edit it.
 - **M** in the toolbar, or the key `m`, and a click on the canvas write a formula without TeX: `sqrt`, `/`, `^`, `int`, `sum`, `pi`,
-  `[[1,2],[3,4]]` become what they mean while you type, as in [Math](https://github.com/prituladima/jetbrains_notebook_math_WYSIWYG).
+  `[[1,2],[3,4]]` become what they mean while you type, as in [Math](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math).
   Double-click a formula, or select it and press Enter, to change it or its colour. It can be moved, resized and turned like an image.
 - Click another cell, or ✓ in the cell's toolbar, to finish.
 
@@ -56,7 +56,7 @@ The Jupyter plugin has no public API for this, so the plugin uses its internal c
 (`pluginUntilBuild` in `gradle.properties`). For a new IDE version, update the versions there, build, and try it out.
 
 ## JupyterLab
-[jupyterlab_notebook_excalidraw](https://github.com/prituladima/jupyterlab_notebook_excalidraw) is the same for JupyterLab and Jupyter Notebook. The
+[notebook-plugins/excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/excalidraw) is the same for JupyterLab and Jupyter Notebook. The
 cells are the same too: a notebook can be edited with both.
 
 ## License

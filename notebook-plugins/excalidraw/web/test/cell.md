@@ -48,4 +48,4 @@
 -->
 ![Excalidraw drawing](attachment:excalidraw.png)
 
-<sub>Use the [JetBrains](https://github.com/prituladima/jetbrains_notebook_excalidraw) or [JupyterLab](https://github.com/prituladima/jupyterlab_notebook_excalidraw) plugin to edit this drawing. It is free and open source.</sub>
+<sub>Use the [JetBrains](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw) or [JupyterLab](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/excalidraw) plugin to edit this drawing. It is free and open source.</sub>
