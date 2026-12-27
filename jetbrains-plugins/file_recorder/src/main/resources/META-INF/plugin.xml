@@ -1,0 +1,33 @@
+<!-- Copyright (c) 2026 Dmytro Prytula. SPDX-License-Identifier: MIT -->
+<!-- version and idea-version are filled in by Gradle -->
+<idea-plugin>
+  <id>com.prituladima.filerecorder</id>
+  <name>File recorder</name>
+  <vendor url="https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/file_recorder">Dmytro Prytula</vendor>
+  <description><![CDATA[
+    Records how a text file changes while you work on it. Right-click a file, or inside it: <b>Start recording</b>,
+    <b>Pause recording</b>, <b>Resume recording</b>.
+    <br><br>
+    Every 10 seconds the change is added as a diff to a zip in <code>.history</code>, in the root of the project. An entry is added
+    also when nothing has changed, so the number of entries times 10 seconds is the time spent on the file.
+    <br><br>
+    Copyright (c) 2026 Dmytro Prytula. Free and open source, under the MIT License: for any use, as long as this notice is kept.
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <notificationGroup id="File recorder" displayType="BALLOON"/>
+  </extensions>
+
+  <actions>
+    <!-- One item, whose text and icon are of what can be done now: start, pause or resume. -->
+    <action id="com.prituladima.filerecorder.Record"
+            class="com.prituladima.plugin.recorder.RecordAction"
+            text="Start or Pause Recording" description="Record how this file changes, into .history in the root of the project">
+      <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+      <add-to-group group-id="EditorTabPopupMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>
