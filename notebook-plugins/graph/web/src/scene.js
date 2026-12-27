@@ -17,6 +17,10 @@ export const storeScene = writeScene;
 export const parseScene = (stored) => stored && !stored.startsWith("{") ? readScene(stored, emptyScene())
   : { ...emptyScene(), ...(stored ? JSON.parse(stored) : {}) };
 
+/** The same for a .graph file, which ends with a line break as other text files do. */
+export const parseFile = (text) => text.trim() ? parseScene(text.replace(/\r?\n$/, "")) : emptyScene();
+export const storeFile = (scene) => `${storeScene(scene)}\n`;
+
 export const isEmpty = (scene) => !scene.text.trim();
 
 export const placesOf = (scene) => new Map(Object.entries(scene.places).map(([name, [x, y]]) => [name, { x, y }]));

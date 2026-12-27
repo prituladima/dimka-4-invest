@@ -8,7 +8,7 @@ Visual Studio Code in [`vscode-plugins`](vscode-plugins):
 |---|---|---|---|
 | **Excalidraw**: drawings in the cells of a notebook, and .excalidraw files | [excalidraw](jetbrains-plugins/excalidraw) | [excalidraw](notebook-plugins/excalidraw) | [excalidraw](vscode-plugins/excalidraw) |
 | **Math**: formulas without TeX, with 2D and 3D graphs | [math](jetbrains-plugins/math) | [math](notebook-plugins/math) | [math](vscode-plugins/math) |
-| **Graph**: vertices and edges, written as text or drawn | [graph](jetbrains-plugins/graph) | [graph](notebook-plugins/graph) | [graph](vscode-plugins/graph) |
+| **Graph**: vertices and edges, written as text or drawn, and .graph files | [graph](jetbrains-plugins/graph) | [graph](notebook-plugins/graph) | [graph](vscode-plugins/graph) |
 | **Cobra torch**: conda environments, GPU and CUDA versions, system monitor | [cobra_torch](jetbrains-plugins/cobra_torch) | | |
 | **File recorder**: how a file changes while you work on it, every 10 seconds | [file_recorder](jetbrains-plugins/file_recorder) | | |
 

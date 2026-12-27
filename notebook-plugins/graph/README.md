@@ -12,6 +12,8 @@ mouse. Inspired by the [graph editor of CS Academy](https://csacademy.com/app/gr
 - Select another cell, or press **✓ Done**, to finish. Changes are stored in the notebook while you make them.
 - A line of the text is `from to weight`, `from to`, or just `vertex`. More is in the
   [README of the IDE plugin](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/graph#readme), which has the same editor.
+- **.graph files** open in the same editor, one graph in a file. **File | New | Graph** makes one; **Open With | Editor** in the
+  file browser shows the text.
 - **Edit Graph Cell as Text** in the command palette (Ctrl + Shift + C) shows what is stored.
 
 Works offline, with JupyterLab 4.2 or newer and Jupyter Notebook 7.2 or newer. Works together with

@@ -11,6 +11,8 @@
     <br><br>
     Everything is stored in the notebook itself. Other notebook viewers show it as a picture. Works offline.
     <br><br>
+    Also opens <b>.graph</b> files with the same editor: a graph as a few lines of text. File | New | Graph makes one.
+    <br><br>
     Copyright (c) 2026 Dmytro Prytula. Free and open source, under the MIT License: for any use, as long as this notice is kept.
   ]]></description>
 
@@ -29,6 +31,9 @@
   <extensions defaultExtensionNs="com.intellij">
     <lang.inspectionSuppressor language="Markdown"
                                implementationClass="com.prituladima.plugin.graph.GraphInspectionSuppressor"/>
+    <fileType name="Graph" implementationClass="com.prituladima.plugin.graph.GraphFileType" fieldName="INSTANCE"
+              extensions="graph"/>
+    <fileEditorProvider implementation="com.prituladima.plugin.graph.GraphFileEditorProvider"/>
   </extensions>
 
   <extensions defaultExtensionNs="org.jetbrains.plugins.notebooks">
@@ -42,6 +47,12 @@
             text="Graph" description="Insert a cell with a graph of vertices and edges"
             icon="/icons/graph.svg">
       <add-to-group group-id="JupyterToolbar.AddActionsPopup" anchor="after" relative-to-action="NotebookInsertMarkdownCellAction"/>
+    </action>
+    <action id="com.prituladima.graph.NewGraphFile"
+            class="com.prituladima.plugin.graph.NewGraphFileAction"
+            text="Graph" description="Create a .graph file"
+            icon="/icons/graph.svg">
+      <add-to-group group-id="NewGroup" anchor="after" relative-to-action="NewFile"/>
     </action>
     <!-- Code | Markdown | SQL | Graph under every cell. The separator after it is for a button that is added later and has none
          of its own, as SQL has not; the IDE shows separators that follow each other as one. -->

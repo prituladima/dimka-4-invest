@@ -12,6 +12,9 @@ Works offline. Needs IntelliJ IDEA 2026.2 or 2026.3 with the Jupyter plugin. Wor
 [jetbrains-plugins/excalidraw](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/excalidraw) and
 [jetbrains-plugins/math](https://github.com/prituladima/dimka-4-invest/tree/master/jetbrains-plugins/math).
 
+**.graph files** open in the same editor, one graph in a file; **File | New | Graph** makes one. The text of the file is in the
+**Text** tab at the bottom of the editor.
+
 ## The text
 Every line is one of these. Names and weights are numbers or any words without spaces.
 
@@ -58,6 +61,9 @@ places:
   2 0 35 pinned
 ```
 
+A **.graph** file has only the lines of the graph, from `directed` or `undirected` on, without the comment around them and
+without a picture. It is the same in all the programs below.
+
 ## Code
 | | |
 |---|---|
@@ -69,13 +75,15 @@ places:
 | `GraphCellFactory`, `GraphCellView`, `GraphPanel` | the cell: a picture, or the editor |
 | `GraphBrowser` | the browser, one per notebook, and the messages to and from the page |
 | `GraphText` | the scene as cell text |
+| `GraphFileEditor`, `GraphFileEditorProvider`, `GraphFileType`, `NewGraphFileAction` | .graph files |
 
 The Jupyter plugin has no public API for this, so the plugin uses its internal classes and is limited to 2026.2 and 2026.3
 (`pluginUntilBuild` in `gradle.properties`). For a new IDE version, update the versions there, build, and try it out.
 
 ## JupyterLab
 [notebook-plugins/graph](https://github.com/prituladima/dimka-4-invest/tree/master/notebook-plugins/graph) is the same for JupyterLab and Jupyter Notebook. The
-cells are the same too: a notebook can be edited with both.
+cells are the same too: a notebook can be edited with both. .graph files open there and in
+[VS Code](https://github.com/prituladima/dimka-4-invest/tree/master/vscode-plugins/graph) as well.
 
 ## License
 Copyright (c) 2026 Dmytro Prytula. [MIT License](LICENSE): use it for anything, but keep the copyright notice with

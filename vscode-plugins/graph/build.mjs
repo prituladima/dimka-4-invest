@@ -19,3 +19,4 @@ if (!existsSync("web/node_modules")) run("npm", ["ci", "--no-audit", "--no-fund"
 run("node", ["build.mjs", resolve("dist/page")]);
 rmSync("dist/page/files.txt");  // for the plugin of JetBrains IDEs only
 cpSync("src/bridge.js", "dist/page/bridge.js");
+cpSync("src/file-bridge.js", "dist/page/file-bridge.js");

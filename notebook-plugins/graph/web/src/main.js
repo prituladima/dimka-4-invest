@@ -1,36 +1,39 @@
 // Copyright (c) 2026 Dmytro Prytula
 // SPDX-License-Identifier: MIT
 
-// The page inside the IDE's browser. One page serves all Graph cells of a notebook, one at a time.
+// The page inside the IDE's browser. One page serves all Graph cells of a notebook, one at a time, or a .graph file.
 //
 // The IDE calls window.graph.*; the page answers with window.sendToIde(JSON):
 //   {type: "ready"}                      the page has loaded
-//   {type: "changed", id, scene, empty}  the graph was edited; scene is the text to store
+//   {type: "changed", id, scene, empty}  the graph was edited; scene is the text to store. For a file it is the
+//                                        whole file, and empty is always false
 //   {type: "picture", id, png}           Base64 PNG of the graph, null when it is empty
 //   {type: "done", id}                   the user finished with the keyboard
 //   {type: "broken", id, problem}        the text of the scene cannot be read, so nothing was opened
+//   {type: "flushed", id}                after flush, which has sent the edit that was waiting
+// Graphs of files have no picture.
 import "./style.css";
 import { Editor } from "./editor.js";
 import { renderPicture } from "./picture.js";
-import { isEmpty, parseScene, storeScene } from "./scene.js";
+import { isEmpty, parseFile, parseScene, storeFile, storeScene } from "./scene.js";
 
 const SAVE_DELAY_MS = 250;
 
 const send = (message) => window.sendToIde(JSON.stringify(message));
 const root = document.getElementById("root");
 
-/** The open scene: {id, editor, timer, saved}, or null. */
+/** The open scene: {id, asFile, editor, timer, saved}, or null. */
 let open = null;
 
 function save() {
   if (!open) return;
   clearTimeout(open.timer);
-  const { id, editor: { scene } } = open;
-  const text = storeScene(scene);
+  const { id, asFile, editor: { scene } } = open;
+  const text = asFile ? storeFile(scene) : storeScene(scene);
   if (text === open.saved) return;
   open.saved = text;
-  send({ type: "changed", id, scene: text, empty: isEmpty(scene) });
-  send({ type: "picture", id, png: renderPicture(scene) });
+  send({ type: "changed", id, scene: text, empty: !asFile && isEmpty(scene) });
+  if (!asFile) send({ type: "picture", id, png: renderPicture(scene) });
 }
 
 function close() {
@@ -48,17 +51,18 @@ function setTheme({ dark, background }) {
 }
 
 window.graph = {
-  open(id, text) {
+  /** text is the scene of a cell, or with asFile that of a .graph file. */
+  open(id, text, asFile = false) {
     close();
     let scene;
     try {
-      scene = parseScene(text);
+      scene = asFile ? parseFile(text) : parseScene(text);
     }
     catch (error) {
       send({ type: "broken", id, problem: String(error.message) });
       return;
     }
-    const state = { id, editor: null, timer: 0, saved: storeScene(scene) };
+    const state = { id, asFile, editor: null, timer: 0, saved: asFile ? storeFile(scene) : storeScene(scene) };
     open = state;
     state.editor = new Editor(root, scene, {
       onChange() {
@@ -70,6 +74,11 @@ window.graph = {
     state.editor.focus();
   },
   close,
+  /** Reports the last edit now, without waiting; then {type: "flushed", id}. */
+  flush() {
+    save();
+    send({ type: "flushed", id: open?.id ?? null });
+  },
   setTheme,
   picture(id, text) {
     try {

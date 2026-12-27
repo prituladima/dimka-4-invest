@@ -1,8 +1,8 @@
 {
   "name": "notebook-graph",
   "displayName": "Graph for Jupyter",
-  "description": "Graphs of vertices and edges, written as text or drawn with the mouse, in the cells of a Jupyter notebook.",
-  "version": "0.1.0",
+  "description": "Graphs of vertices and edges, written as text or drawn with the mouse, in the cells of a Jupyter notebook, and .graph files.",
+  "version": "0.2.0",
   "publisher": "prituladima",
   "author": "Dmytro Prytula",
   "license": "MIT",
@@ -30,7 +30,8 @@
   "type": "module",
   "main": "./dist/extension.cjs",
   "activationEvents": [
-    "onNotebook:jupyter-notebook"
+    "onNotebook:jupyter-notebook",
+    "onCustomEditor:notebook-graph.file"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -50,6 +51,18 @@
         "requiresMessaging": "optional"
       }
     ],
+    "customEditors": [
+      {
+        "viewType": "notebook-graph.file",
+        "displayName": "Graph",
+        "selector": [
+          {
+            "filenamePattern": "*.graph"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
     "commands": [
       {
         "command": "notebook-graph.insert",
@@ -65,6 +78,12 @@
         "command": "notebook-graph.editAsText",
         "title": "Edit Graph Cell as Text",
         "category": "Notebook"
+      },
+      {
+        "command": "notebook-graph.newFile",
+        "title": "New Graph",
+        "category": "Graph",
+        "shortTitle": "Graph"
       }
     ],
     "menus": {
@@ -83,6 +102,15 @@
         {
           "command": "notebook-graph.editAsText",
           "when": "notebookType == 'jupyter-notebook'"
+        },
+        {
+          "command": "notebook-graph.newFile"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "notebook-graph.newFile",
+          "group": "file"
         }
       ]
     }

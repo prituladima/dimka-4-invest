@@ -1,12 +1,33 @@
 {
   "title": "Graph in Notebooks",
-  "description": "Graphs of vertices and edges, written as text or drawn with the mouse, in the cells of a Jupyter notebook.",
+  "description": "Graphs of vertices and edges, written as text or drawn with the mouse, in the cells of a Jupyter notebook, and .graph files.",
   "jupyter.lab.toolbars": {
     "Notebook": [
       {
         "name": "insert-graph",
         "command": "jupyterlab-notebook-graph:insert",
         "rank": 52
+      }
+    ]
+  },
+  "jupyter.lab.menus": {
+    "main": [
+      {
+        "id": "jp-mainmenu-file",
+        "items": [
+          {
+            "type": "submenu",
+            "submenu": {
+              "id": "jp-mainmenu-file-new",
+              "items": [
+                {
+                  "command": "jupyterlab-notebook-graph:new-file",
+                  "rank": 31
+                }
+              ]
+            }
+          }
+        ]
       }
     ]
   },

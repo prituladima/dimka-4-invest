@@ -32,6 +32,7 @@ import org.cef.browser.CefFrame;
 import org.cef.handler.CefDisplayHandlerAdapter;
 import org.cef.handler.CefLifeSpanHandlerAdapter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
@@ -50,13 +51,32 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * The browser with the graph editor, see web/src/main.js. The Graph cells of a notebook editor share one,
  * and at most one of them is open in it: a browser takes over 100 MB. It starts when a cell is opened, not with the
- * notebook. EDT only.
+ * notebook. An editor of a .graph file has one of its own. EDT only.
  */
 final class GraphBrowser implements Disposable {
+  /** What is edited in the browser: the graph of a cell, or a file. */
+  interface Graph extends Disposable {
+    /** The graph was edited: the text to store, {@link GraphText#EMPTY_SCENE} for an empty graph of a cell. */
+    void sceneChanged(@NotNull String scene);
+
+    /** The picture of a cell's graph, null when it is empty; files have none. */
+    default void pictureReady(@Nullable String base64Png) {
+    }
+
+    /** The user is done with it, or another graph is opened in the browser. */
+    void finish();
+
+    /** The text cannot be read, such as with the marks of a merge conflict: nothing was opened. */
+    default void broken() {
+      finish();
+    }
+  }
+
   private static final Logger LOG = Logger.getInstance(GraphBrowser.class);
   private static final Key<GraphBrowser> KEY = Key.create("com.prituladima.graph.browser");
   private static final String HOST = "graph.localhost";
@@ -69,13 +89,15 @@ final class GraphBrowser implements Disposable {
   private static final Set<Integer> CTRL_SHIFT_KEYS = Set.of(
     KeyEvent.VK_Z, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT, KeyEvent.VK_HOME, KeyEvent.VK_END);
 
+  /** Of the editor around the graphs, for style.css. */
+  private final Supplier<Color> background;
   private final JBCefBrowser browser;
   private final JBCefJSQuery messages;
   /** Calls made before the page has loaded; null once it has. */
   private List<String> waiting = new ArrayList<>();
   /** The views that are open or were, by the id the page knows them by. */
-  private final Map<String, GraphCellView> views = new HashMap<>();
-  private GraphCellView openView;
+  private final Map<String, Graph> views = new HashMap<>();
+  private Graph openView;
   private int lastId;
   private boolean disposed;
   /** It loads the page when it is shown for the first time, or before that when a picture is needed. */
@@ -88,13 +110,21 @@ final class GraphBrowser implements Disposable {
   static @NotNull GraphBrowser of(@NotNull EditorImpl editor) {
     GraphBrowser existing = editor.getUserData(KEY);
     if (existing != null) return existing;
-    GraphBrowser created = new GraphBrowser(editor);
+    GraphBrowser created = new GraphBrowser(editor::getBackgroundColor);
     editor.putUserData(KEY, created);
     EditorUtil.disposeWithEditor(editor, created);
     return created;
   }
 
-  private GraphBrowser(EditorImpl editor) {
+  /** A browser for one file, closed with its editor. */
+  static @NotNull GraphBrowser forFile(@NotNull Disposable editor) {
+    GraphBrowser created = new GraphBrowser(() -> EditorColorsManager.getInstance().getGlobalScheme().getDefaultBackground());
+    Disposer.register(editor, created);
+    return created;
+  }
+
+  private GraphBrowser(Supplier<Color> background) {
+    this.background = background;
     browser = JBCefBrowser.createBuilder().setOffScreenRendering(true).setEnableOpenDevToolsMenuItem(false).build();
     Disposer.register(this, browser);
     messages = JBCefJSQuery.create((JBCefBrowserBase)browser);
@@ -102,7 +132,7 @@ final class GraphBrowser implements Disposable {
       ApplicationManager.getApplication().invokeLater(() -> receive(message));
       return null;
     });
-    browser.getJBCefClient().addRequestHandler(resources(editor), browser.getCefBrowser());
+    browser.getJBCefClient().addRequestHandler(resources(), browser.getCefBrowser());
     browser.getJBCefClient().addLifeSpanHandler(new CefLifeSpanHandlerAdapter() {
       @Override
       public boolean onBeforePopup(CefBrowser cef, CefFrame frame, String url, String name) {
@@ -117,14 +147,14 @@ final class GraphBrowser implements Disposable {
         return false;
       }
     }, browser.getCefBrowser());
-    browser.getComponent().setBackground(editor.getBackgroundColor());  // not a white flash in a dark IDE
+    browser.getComponent().setBackground(background.get());  // not a white flash in a dark IDE
     browser.loadURL("https://" + HOST + "/index.html");
 
     ApplicationManager.getApplication().getMessageBus().connect(this).subscribe(EditorColorsManager.TOPIC, (EditorColorsListener)scheme ->
       ApplicationManager.getApplication().invokeLater(() -> {
-        if (editor.isDisposed()) return;
-        browser.getComponent().setBackground(editor.getBackgroundColor());
-        call("setTheme", theme(editor));
+        if (disposed) return;
+        browser.getComponent().setBackground(background.get());
+        call("setTheme", theme());
       }));
     IdeEventQueue.getInstance().addDispatcher((IdeEventQueue.NonLockedEventDispatcher)this::dispatchKey, this);
   }
@@ -132,17 +162,17 @@ final class GraphBrowser implements Disposable {
   // ---- the page --------------------------------------------------------------------------------------
 
   /** The colours of the editor, for style.css. */
-  private static JsonObject theme(EditorImpl editor) {
-    Color background = editor.getBackgroundColor();
+  private JsonObject theme() {
+    Color background = this.background.get();
     JsonObject theme = new JsonObject();
     theme.addProperty("dark", ColorUtil.isDark(background));
     theme.addProperty("background", ColorUtil.toHtmlColor(background));
     return theme;
   }
 
-  private JBCefLocalRequestHandler resources(EditorImpl editor) {
+  private JBCefLocalRequestHandler resources() {
     JBCefLocalRequestHandler handler = new JBCefLocalRequestHandler("https", HOST);
-    String bridge = "window.sendToIde = (message) => { " + messages.inject("message") + " }; window.ideTheme = " + theme(editor) + ";";
+    String bridge = "window.sendToIde = (message) => { " + messages.inject("message") + " }; window.ideTheme = " + theme() + ";";
     handler.addResource("bridge.js", () -> serve("bridge.js", new ByteArrayInputStream(bridge.getBytes(StandardCharsets.UTF_8))));
     for (String file : resourceList()) {
       handler.addResource(file, () -> serve(file, GraphBrowser.class.getResourceAsStream(RESOURCES + file)));
@@ -198,7 +228,7 @@ final class GraphBrowser implements Disposable {
       if (calls != null) calls.forEach(this::execute);
       return;
     }
-    GraphCellView view = views.get(message.get("id").getAsString());
+    Graph view = views.get(message.get("id").getAsString());
     if (view == null) return;
     switch (type) {
       case "changed" ->
@@ -208,8 +238,8 @@ final class GraphBrowser implements Disposable {
       }
       case "broken" -> {
         // Such as with the marks of a merge conflict: it stays as it is, to be corrected as text.
-        LOG.warn("Cannot read the cell: " + message.get("problem").getAsString());
-        if (view == openView) view.finish();
+        LOG.warn("Cannot read the graph: " + message.get("problem").getAsString());
+        if (view == openView) view.broken();
       }
       case "picture" -> {
         JsonElement png = message.get("png");
@@ -222,16 +252,25 @@ final class GraphBrowser implements Disposable {
   // ---- scenes ----------------------------------------------------------------------------------------
 
   /** Opens the scene of a cell, closing the one that is open, and returns the editor to show in the cell. */
-  @NotNull JComponent open(@NotNull GraphCellView view, @NotNull String scene) {
+  @NotNull JComponent open(@NotNull Graph view, @NotNull String scene) {
+    return open(view, scene, false);
+  }
+
+  /** The same for the text of a .graph file. */
+  @NotNull JComponent openFile(@NotNull Graph view, @NotNull String text) {
+    return open(view, text, true);
+  }
+
+  private JComponent open(Graph view, String text, boolean asFile) {
     started = true;
     if (openView != null && openView != view) openView.finish();
     openView = view;
-    call("open", new JsonPrimitive(idOf(view)), new JsonPrimitive(scene));
+    call("open", new JsonPrimitive(idOf(view)), new JsonPrimitive(text), new JsonPrimitive(asFile));
     return browser.getComponent();
   }
 
   /** Closes the scene of a cell. Edits the page has not reported yet still arrive. Returns whether it had the focus. */
-  boolean close(@NotNull GraphCellView view) {
+  boolean close(@NotNull Graph view) {
     if (openView != view) return false;
     openView = null;
     call("close");
@@ -244,7 +283,7 @@ final class GraphBrowser implements Disposable {
   }
 
   /** Asks for the picture of a scene without opening it. */
-  void requestPicture(@NotNull GraphCellView view, @NotNull String scene) {
+  void requestPicture(@NotNull Graph view, @NotNull String scene) {
     if (!started) browser.createImmediately();  // it is not shown anywhere yet
     started = true;
     call("picture", new JsonPrimitive(idOf(view)), new JsonPrimitive(scene));
@@ -254,8 +293,8 @@ final class GraphBrowser implements Disposable {
     browser.getCefBrowser().getUIComponent().requestFocusInWindow();
   }
 
-  private String idOf(GraphCellView view) {
-    for (Map.Entry<String, GraphCellView> entry : views.entrySet()) {
+  private String idOf(Graph view) {
+    for (Map.Entry<String, Graph> entry : views.entrySet()) {
       if (entry.getValue() == view) return entry.getKey();
     }
     String id = String.valueOf(++lastId);

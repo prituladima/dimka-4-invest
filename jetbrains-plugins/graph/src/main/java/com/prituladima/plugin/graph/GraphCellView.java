@@ -43,7 +43,7 @@ import java.util.Map;
  * The editor is open when the Jupyter plugin's "rendered" flag of the Markdown cell is off, so its own actions work too:
  * Enter opens the selected cell, running it closes it.
  */
-final class GraphCellView extends CustomFoldingEditorCellViewComponent implements InputComponent {
+final class GraphCellView extends CustomFoldingEditorCellViewComponent implements InputComponent, GraphBrowser.Graph {
   /**
    * Pictures by scene. The IDE copies a cell's text but not its attachments; this finds the picture for the copy.
    * EDT only.
@@ -96,7 +96,8 @@ final class GraphCellView extends CustomFoldingEditorCellViewComponent implement
   }
 
   /** Closes the editor, if it is open. */
-  void finish() {
+  @Override
+  public void finish() {
     JupyterMarkdownHelperKt.setMarkdownRendered(cell, true);
     closeEditor();
   }
@@ -141,7 +142,8 @@ final class GraphCellView extends CustomFoldingEditorCellViewComponent implement
   // ---- scene -> notebook -- ---------------------------------------------------------------------------
 
   /** The scene was edited. */
-  void sceneChanged(@NotNull String newScene) {
+  @Override
+  public void sceneChanged(@NotNull String newScene) {
     NotebookCellLines.Interval interval = disposed ? null : cell.getIntervalOrNull();
     if (interval == null) return;
     Document document = editor.getDocument();
@@ -154,7 +156,8 @@ final class GraphCellView extends CustomFoldingEditorCellViewComponent implement
   }
 
   /** The page has drawn the picture of the current scene; null when the scene is empty. */
-  void pictureReady(@Nullable String base64Png) {
+  @Override
+  public void pictureReady(@Nullable String base64Png) {
     if (disposed) return;
     panel.setPicture(base64Png == null ? null : Picture.decode(base64Png));
     if (base64Png == null) return;
